@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo</title>
+</head>
+<body>
+    <div class="container-fluid">
+        <h2>Panel Administrativo</h2>
+        <p>Bienvenido al sistema de administración.</p>
+
+        <div class="row g-3 mt-3">
+            <div class="col-md-3">
+                <div class="card p-3">
+                    <h5>Ventas totales</h5>
+                    <h3 id="ventas">L 0.00</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3">
+                    <h5>Pedidos</h5>
+                    <h3 id="pedidos">0</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3">
+                    <h5>Clientes</h5>
+                    <h3 id="clientes">0</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3">
+                    <h5>Productos</h5>
+                    <h3 id="productos">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+        <h4>Administración</h4>
+
+        <div class="list-group">
+            <a href="admin-productos.html" class="list-group-item">
+                Administrar productos
+            </a>
+            <a href="admin-pedidos.html" class="list-group-item">
+                Administrar pedidos
+            </a>
+            <a href="admin-cupones.html" class="list-group-item">
+                Administrar cupones
+            </a>
+        </div>
+    </div>
+
+    <script type="module" src="/src/js-admin/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Productos</title>
+</head>
+<body>
+    <div class="container-fluid p-4">
+        <h2>Administración de Productos</h2>
+        <a href="admin.html">Volver al panel</a>
+
+        <div class="mt-4 mb-3">
+            <button class="btn btn-primary" id="nuevoProducto">
+                Agregar producto
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="listaProductos">
+                    <tr>
+                        <td colspan="5">Cargando productos...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script type="module" src="/src/js-admin/productos.js"></script>
+</body>
+</html>
