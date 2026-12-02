@@ -1,1 +1,41 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Cupones</title>
+</head>
+<body>
+    <div class="container-fluid p-4">
+        <h2>Administración de Cupones</h2>
+        <a href="admin.html">Volver al panel</a>
+
+        <div class="mt-4 mb-3">
+            <button class="btn btn-primary" id="nuevoCupon">
+                Crear cupón
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descuento</th>
+                        <th>Fecha de vencimiento</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="listaCupones">
+                    <tr>
+                        <td colspan="4">Esperando conexión con cupones...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script type="module" src="/src/js-admin/cupones.js"></script>
+</body>
+</html>
