@@ -9,7 +9,7 @@
   --color-texto: #111827;
   --color-texto-suave: #6b7280;
   --color-borde: #e5e7eb;
-  --color-sidebar: #0f172a;
+  --color-barra-lateral: #0f172a;
   --color-exito: #16a34a;
   --color-peligro: #dc2626;
   --color-estrella: #f59e0b;
@@ -71,12 +71,12 @@ body {
   color: var(--color-principal);
 }
 
-.navbar-tienda {
+.barra-tienda {
   background-color: var(--color-tarjeta);
   border-bottom: 1px solid var(--color-borde);
 }
 
-.btn-categoria {
+.boton-categoria {
   border: 1px solid var(--color-borde);
   background-color: var(--color-tarjeta);
   color: var(--color-texto);
@@ -86,14 +86,14 @@ body {
   font-weight: 500;
 }
 
-.btn-categoria.activo,
-.btn-categoria:hover {
+.boton-categoria.activo,
+.boton-categoria:hover {
   background-color: var(--color-principal);
   border-color: var(--color-principal);
   color: #ffffff;
 }
 
-.producto-card {
+.producto-tarjeta {
   background-color: var(--color-tarjeta);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio);
@@ -104,12 +104,12 @@ body {
   transition: box-shadow 0.2s, transform 0.2s;
 }
 
-.producto-card:hover {
+.producto-tarjeta:hover {
   box-shadow: var(--sombra-hover);
   transform: translateY(-2px);
 }
 
-.producto-card img {
+.producto-tarjeta img {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -132,7 +132,7 @@ body {
   font-weight: 700;
 }
 
-.auth-contenedor {
+.acceso-contenedor {
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -140,24 +140,24 @@ body {
   padding: 20px;
 }
 
-.auth-card {
+.acceso-tarjeta {
   width: 100%;
   max-width: 420px;
   padding: 36px 32px;
 }
 
-.admin-sidebar {
-  background-color: var(--color-sidebar);
+.admin-barra-lateral {
+  background-color: var(--color-barra-lateral);
   min-height: 100vh;
   width: 240px;
   padding: 20px 14px;
 }
 
-.admin-sidebar .marca {
+.admin-barra-lateral .marca {
   color: #ffffff;
 }
 
-.admin-sidebar .nav-link {
+.admin-barra-lateral .nav-link {
   color: #cbd5e1;
   border-radius: var(--radio-pequeno);
   padding: 10px 14px;
@@ -166,8 +166,8 @@ body {
   gap: 10px;
 }
 
-.admin-sidebar .nav-link:hover,
-.admin-sidebar .nav-link.activo {
+.admin-barra-lateral .nav-link:hover,
+.admin-barra-lateral .nav-link.activo {
   background-color: var(--color-principal);
   color: #ffffff;
 }
