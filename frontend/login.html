@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión | ShopEase</title>
+</head>
+<body>
+  <main class="acceso-contenedor">
+    <div class="tarjeta acceso-tarjeta">
+      <div class="text-center mb-4">
+        <a href="/index.html" class="marca justify-content-center mb-3">
+          <i class="bi bi-cart3"></i> ShopEase
+        </a>
+        <h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
+        <p class="text-secondary small mb-0">Ingresa tus credenciales para continuar</p>
+      </div>
+
+      <div id="alertaError" class="alert alert-danger d-none" role="alert"></div>
+
+      <form id="formLogin" novalidate>
+        <div class="mb-3">
+          <label for="email" class="form-label fw-medium">Correo electrónico</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input type="email" id="email" class="form-control" placeholder="correo@ejemplo.com" required>
+          </div>
+          <div class="invalid-feedback d-block" id="errorEmail"></div>
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label fw-medium">Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+            <button type="button" id="btnVerPassword" class="btn btn-outline-secondary" aria-label="Mostrar contraseña">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div class="invalid-feedback d-block" id="errorPassword"></div>
+        </div>
+
+        <button type="submit" id="btnIngresar" class="btn btn-primary w-100 py-2">
+          <span id="textoBoton">Ingresar</span>
+          <span id="spinnerBoton" class="spinner-border spinner-border-sm d-none" role="status"></span>
+        </button>
+      </form>
+
+      <p class="text-center small mt-4 mb-0">
+        ¿No tienes cuenta?
+        <a href="/registro.html" class="fw-medium text-decoration-none">Regístrate aquí</a>
+      </p>
+    </div>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/js/auth.js"></script>
+</body>
+</html>
