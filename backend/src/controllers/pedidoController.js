@@ -1,87 +1,43 @@
-import { crearPedidoDesdeCarrito } from '../services/pedidoService.js';
-import {
-  obtenerPedidosPorUsuario,
-  obtenerTodosLosPedidos,
-  obtenerPedidoPorId,
-  actualizarEstadoPedido,
-} from '../models/pedidoModel.js';
+import * as pedidoModel from '../models/pedidoModel.js';
 
-export const postPedido = async (req, res, next) => {
+export const confirmarCompra = async (req, res, next) => {
   try {
-    const usuarioId = req.usuario.id;
-    const { codigo_cupon, direccion_envio } = req.body;
+    if (!req.usuario.idCliente) {
+      return res.status(400).json({ error: 'Solo los perfiles de cliente pueden realizar compras.' });
+    }
+    const { codigo_cupon, metodo_pago, direccion_envio } = req.body;
 
-    const pedido = await crearPedidoDesdeCarrito({
-      usuarioId,
+    const pedido = await pedidoModel.crearPedidoTransaccion({
+      idUsuario: req.usuario.idUsuario,
+      idCliente: req.usuario.idCliente,
       codigoCupon: codigo_cupon,
-      direccionEnvio: direccion_envio,
+      metodoPago: metodo_pago,
+      direccionEnvio: direccion_envio
     });
 
-    res.status(201).json(pedido);
-  } catch (error) {
-    if (error.status) {
-      return res.status(error.status).json({ error: error.message });
-    }
-    next(error);
+    res.status(201).json({
+      mensaje: 'Compra confirmada exitosamente',
+      pedido
+    });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const getMisPedidos = async (req, res, next) => {
+export const obtenerMisPedidos = async (req, res, next) => {
   try {
-    const usuarioId = req.usuario.id;
-    const pedidos = await obtenerPedidosPorUsuario(usuarioId);
-    res.json(pedidos);
-  } catch (error) {
-    next(error);
+    const pedidos = await pedidoModel.listarPedidosPorCliente(req.usuario.idCliente);
+    res.json({ pedidos });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const getPedidos = async (req, res, next) => {
+export const obtenerTodosLosPedidos = async (req, res, next) => {
   try {
-    const pedidos = await obtenerTodosLosPedidos();
-    res.json(pedidos);
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getPedidoDetalle = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const pedido = await obtenerPedidoPorId(id);
-
-    if (!pedido) {
-      return res.status(404).json({ error: 'Pedido no encontrado' });
-    }
-
-    const esAdmin = ['ADMIN', 'GESTOR'].includes(req.usuario.rol);
-    if (!esAdmin && pedido.usuario_id !== req.usuario.id) {
-      return res.status(403).json({ error: 'No autorizado para ver este pedido' });
-    }
-
-    res.json(pedido);
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const putEstadoPedido = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const { estado } = req.body;
-
-    if (!estado) {
-      return res.status(400).json({ error: 'El estado es obligatorio' });
-    }
-
-    const actualizado = await actualizarEstadoPedido(id, estado);
-
-    if (!actualizado) {
-      return res.status(404).json({ error: 'Pedido no encontrado' });
-    }
-
-    res.json(actualizado);
-  } catch (error) {
-    next(error);
+    const pedidos = await pedidoModel.listarTodosLosPedidos();
+    res.json({ pedidos });
+  } catch (err) {
+    next(err);
   }
 };

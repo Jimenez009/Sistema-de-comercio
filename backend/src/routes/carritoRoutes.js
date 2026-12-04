@@ -1,21 +1,12 @@
 import { Router } from 'express';
-import {
-  getCarrito,
-  postItemCarrito,
-  putItemCarrito,
-  deleteItemCarrito,
-  vaciarCarrito,
-} from '../controllers/carritoController.js';
+import * as carritoController from '../controllers/carritoController.js';
 import { verificarToken } from '../middlewares/authMiddleware.js';
 
 const router = Router();
 
-router.use(verificarToken);
-
-router.get('/', getCarrito);
-router.post('/items', postItemCarrito);
-router.put('/items/:itemId', putItemCarrito);
-router.delete('/items/:itemId', deleteItemCarrito);
-router.delete('/', vaciarCarrito);
+router.get('/', verificarToken, carritoController.obtenerCarrito);
+router.post('/', verificarToken, carritoController.agregarAlCarrito);
+router.put('/:id_producto', verificarToken, carritoController.actualizarCantidadCarrito);
+router.delete('/:id_producto', verificarToken, carritoController.eliminarDelCarrito);
 
 export default router;

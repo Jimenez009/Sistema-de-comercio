@@ -1,24 +1,47 @@
-import { obtenerCategorias, crearCategoria } from '../models/categoriaModel.js';
-import { registrarBitacora } from '../utils/bitacora.js';
+import * as categoriaModel from '../models/categoriaModel.js';
 
-export const listarCategorias = async (req, res, next) => {
+export const obtenerCategorias = async (req, res, next) => {
   try {
-    const categorias = await obtenerCategorias();
-    res.json(categorias);
-  } catch (error) {
-    next(error);
+    const categorias = await categoriaModel.obtenerTodas();
+    res.json({ categorias });
+  } catch (err) {
+    next(err);
   }
 };
 
-export const registrarCategoria = async (req, res, next) => {
+export const crearCategoria = async (req, res, next) => {
   try {
     const { nombre, descripcion } = req.body;
-    if (!nombre) return res.status(400).json({ error: 'El nombre de la categoría es obligatorio' });
+    if (!nombre) {
+      return res.status(400).json({ error: 'El nombre de la categoría es obligatorio.' });
+    }
+    const categoria = await categoriaModel.crear({ nombre, descripcion });
+    res.status(201).json({ mensaje: 'Categoría creada', categoria });
+  } catch (err) {
+    next(err);
+  }
+};
 
-    const categoria = await crearCategoria({ nombre, descripcion });
-    await registrarBitacora(req.usuario.idUsuario, 'CREAR', 'categorias', `Categoría creada: ${nombre}`);
-    res.status(201).json(categoria);
-  } catch (error) {
-    next(error);
+export const actualizarCategoria = async (req, res, next) => {
+  try {
+    const categoria = await categoriaModel.actualizar(req.params.id, req.body);
+    if (!categoria) {
+      return res.status(404).json({ error: 'Categoría no encontrada.' });
+    }
+    res.json({ mensaje: 'Categoría actualizada', categoria });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const eliminarCategoria = async (req, res, next) => {
+  try {
+    const categoria = await categoriaModel.eliminar(req.params.id);
+    if (!categoria) {
+      return res.status(404).json({ error: 'Categoría no encontrada.' });
+    }
+    res.json({ mensaje: 'Categoría eliminada', categoria });
+  } catch (err) {
+    next(err);
   }
 };

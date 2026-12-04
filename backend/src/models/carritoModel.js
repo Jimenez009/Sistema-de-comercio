@@ -1,96 +1,101 @@
 import pool from '../config/db.js';
 
-export const obtenerCarritoPorUsuario = async (usuarioId) => {
+export const obtenerOCrearCarrito = async (idCliente) => {
+  let res = await pool.query(
+    'SELECT id_carrito FROM carritos WHERE id_cliente = $1',
+    [idCliente]
+  );
+
+  if (res.rows.length === 0) {
+    res = await pool.query(
+      'INSERT INTO carritos (id_cliente) VALUES ($1) RETURNING id_carrito',
+      [idCliente]
+    );
+  }
+  return res.rows[0].id_carrito;
+};
+
+export const obtenerItemsCarrito = async (idCliente) => {
+  const idCarrito = await obtenerOCrearCarrito(idCliente);
   const query = `
-    SELECT
-      c.id AS carrito_id,
-      c.usuario_id,
-      c.actualizado_en,
-      ci.id AS item_id,
-      ci.producto_id,
-      ci.cantidad,
+    SELECT 
+      dc.id_detalle_carrito,
+      dc.id_producto,
+      p.sku,
       p.nombre,
       p.precio,
       p.stock,
       p.imagen_url,
-      (ci.cantidad * p.precio) AS subtotal
-    FROM carritos c
-    LEFT JOIN carrito_items ci ON ci.carrito_id = c.id
-    LEFT JOIN productos p ON p.id = ci.producto_id
-    WHERE c.usuario_id = $1
-    ORDER BY ci.id ASC
+      dc.cantidad,
+      (dc.cantidad * p.precio) AS subtotal
+    FROM detalle_carritos dc
+    INNER JOIN productos p ON dc.id_producto = p.id_producto
+    WHERE dc.id_carrito = $1
+    ORDER BY dc.id_detalle_carrito ASC
   `;
-  const { rows } = await pool.query(query, [usuarioId]);
-  return rows;
+  const { rows } = await pool.query(query, [idCarrito]);
+  const total = rows.reduce((acc, item) => acc + Number(item.subtotal), 0);
+
+  return {
+    id_carrito: idCarrito,
+    items: rows,
+    total: Number(total.toFixed(2))
+  };
 };
 
-export const obtenerOCrearCarrito = async (usuarioId) => {
-  const buscar = await pool.query(
-    'SELECT * FROM carritos WHERE usuario_id = $1 LIMIT 1',
-    [usuarioId]
+export const agregarItem = async (idCliente, idProducto, cantidad) => {
+  const idCarrito = await obtenerOCrearCarrito(idCliente);
+
+  const existente = await pool.query(
+    'SELECT id_detalle_carrito, cantidad FROM detalle_carritos WHERE id_carrito = $1 AND id_producto = $2',
+    [idCarrito, idProducto]
   );
 
-  if (buscar.rows.length > 0) {
-    return buscar.rows[0];
+  let resultado;
+  if (existente.rows.length > 0) {
+    const nuevaCantidad = existente.rows[0].cantidad + cantidad;
+    const { rows } = await pool.query(
+      'UPDATE detalle_carritos SET cantidad = $1 WHERE id_detalle_carrito = $2 RETURNING *',
+      [nuevaCantidad, existente.rows[0].id_detalle_carrito]
+    );
+    resultado = rows[0];
+  } else {
+    const { rows } = await pool.query(
+      'INSERT INTO detalle_carritos (id_carrito, id_producto, cantidad) VALUES ($1, $2, $3) RETURNING *',
+      [idCarrito, idProducto, cantidad]
+    );
+    resultado = rows[0];
   }
 
-  const crear = await pool.query(
-    'INSERT INTO carritos (usuario_id) VALUES ($1) RETURNING *',
-    [usuarioId]
-  );
-  return crear.rows[0];
+  await pool.query('UPDATE carritos SET actualizado_en = NOW() WHERE id_carrito = $1', [idCarrito]);
+  return resultado;
 };
 
-export const buscarItemCarrito = async (carritoId, productoId) => {
-  const { rows } = await pool.query(
-    'SELECT * FROM carrito_items WHERE carrito_id = $1 AND producto_id = $2 LIMIT 1',
-    [carritoId, productoId]
-  );
-  return rows[0] || null;
-};
+export const actualizarCantidad = async (idCliente, idProducto, cantidad) => {
+  const idCarrito = await obtenerOCrearCarrito(idCliente);
 
-export const agregarItemCarrito = async (carritoId, productoId, cantidad) => {
+  if (cantidad <= 0) {
+    await pool.query(
+      'DELETE FROM detalle_carritos WHERE id_carrito = $1 AND id_producto = $2',
+      [idCarrito, idProducto]
+    );
+    await pool.query('UPDATE carritos SET actualizado_en = NOW() WHERE id_carrito = $1', [idCarrito]);
+    return null;
+  }
+
   const { rows } = await pool.query(
-    `INSERT INTO carrito_items (carrito_id, producto_id, cantidad)
-     VALUES ($1, $2, $3)
-     RETURNING *`,
-    [carritoId, productoId, cantidad]
+    'UPDATE detalle_carritos SET cantidad = $1 WHERE id_carrito = $2 AND id_producto = $3 RETURNING *',
+    [cantidad, idCarrito, idProducto]
   );
+  await pool.query('UPDATE carritos SET actualizado_en = NOW() WHERE id_carrito = $1', [idCarrito]);
   return rows[0];
 };
 
-export const actualizarCantidadItem = async (itemId, usuarioId, cantidad) => {
-  const { rows } = await pool.query(
-    `UPDATE carrito_items ci
-     SET cantidad = $1
-     FROM carritos c
-     WHERE ci.id = $2
-       AND ci.carrito_id = c.id
-       AND c.usuario_id = $3
-     RETURNING ci.*`,
-    [cantidad, itemId, usuarioId]
+export const eliminarItem = async (idCliente, idProducto) => {
+  const idCarrito = await obtenerOCrearCarrito(idCliente);
+  await pool.query(
+    'DELETE FROM detalle_carritos WHERE id_carrito = $1 AND id_producto = $2',
+    [idCarrito, idProducto]
   );
-  return rows[0] || null;
-};
-
-export const eliminarItemCarrito = async (itemId, usuarioId) => {
-  const { rows } = await pool.query(
-    `DELETE FROM carrito_items ci
-     USING carritos c
-     WHERE ci.id = $1
-       AND ci.carrito_id = c.id
-       AND c.usuario_id = $2
-     RETURNING ci.*`,
-    [itemId, usuarioId]
-  );
-  return rows[0] || null;
-};
-
-export const vaciarCarritoPorUsuario = async (usuarioId, client = pool) => {
-  const { rowCount } = await client.query(
-    `DELETE FROM carrito_items
-     WHERE carrito_id IN (SELECT id FROM carritos WHERE usuario_id = $1)`,
-    [usuarioId]
-  );
-  return rowCount;
+  await pool.query('UPDATE carritos SET actualizado_en = NOW() WHERE id_carrito = $1', [idCarrito]);
 };

@@ -1,16 +1,26 @@
 import jwt from 'jsonwebtoken';
 
 export const verificarToken = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Acceso denegado: Token no proporcionado' });
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ error: 'Acceso denegado. Token no proporcionado.' });
   }
 
-  const token = authHeader.split(' ')[1];
   try {
-    req.usuario = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.usuario = {
+      id: decoded.idUsuario,
+      idUsuario: decoded.idUsuario,
+      idCliente: decoded.idCliente,
+      email: decoded.email,
+      rol: decoded.rol
+    };
     next();
   } catch (error) {
-    return res.status(403).json({ error: 'Token inválido o expirado' });
+    return res.status(401).json({ error: 'Token inválido o expirado.' });
   }
 };
+
+export default { verificarToken };

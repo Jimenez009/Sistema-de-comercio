@@ -1,20 +1,13 @@
 import { Router } from 'express';
-import {
-  getCupones,
-  postValidarCupon,
-  postCupon,
-  putCupon,
-  deleteCupon,
-} from '../controllers/cuponController.js';
+import * as cuponController from '../controllers/cuponController.js';
 import { verificarToken } from '../middlewares/authMiddleware.js';
 import { permitirRoles } from '../middlewares/roleMiddleware.js';
 
 const router = Router();
 
-router.post('/validar', verificarToken, postValidarCupon);
-router.get('/', verificarToken, permitirRoles('ADMIN', 'GESTOR'), getCupones);
-router.post('/', verificarToken, permitirRoles('ADMIN', 'GESTOR'), postCupon);
-router.put('/:id', verificarToken, permitirRoles('ADMIN', 'GESTOR'), putCupon);
-router.delete('/:id', verificarToken, permitirRoles('ADMIN'), deleteCupon);
+router.get('/', verificarToken, permitirRoles('ADMIN', 'GESTOR'), cuponController.obtenerCupones);
+router.get('/validar/:codigo', verificarToken, cuponController.validarCupon);
+router.post('/validar', verificarToken, cuponController.validarCupon);
+router.post('/', verificarToken, permitirRoles('ADMIN', 'GESTOR'), cuponController.crearCupon);
 
 export default router;
