@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finalizar compra | ShopEase</title>
+  <style>
+    .pasos {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--color-texto-suave);
+    }
+
+    .paso {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .paso-numero {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--color-borde);
+      background-color: var(--color-tarjeta);
+      font-weight: 600;
+    }
+
+    .paso.completado .paso-numero {
+      background-color: var(--color-exito);
+      border-color: var(--color-exito);
+      color: #ffffff;
+    }
+
+    .paso.actual {
+      color: var(--color-texto);
+      font-weight: 600;
+    }
+
+    .paso.actual .paso-numero {
+      background-color: var(--color-principal);
+      border-color: var(--color-principal);
+      color: #ffffff;
+    }
+
+    .paso-linea {
+      flex: 0 0 32px;
+      height: 1px;
+      background-color: var(--color-borde);
+    }
+
+    .metodo-pago {
+      cursor: pointer;
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio);
+      padding: 14px;
+      background-color: var(--color-tarjeta);
+      height: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .metodo-pago:hover {
+      border-color: var(--color-principal);
+    }
+
+    .btn-check:checked + .metodo-pago {
+      border-color: var(--color-principal);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      background-color: var(--color-principal-suave);
+    }
+
+    .btn-check:focus-visible + .metodo-pago {
+      outline: 2px solid var(--color-principal);
+      outline-offset: 2px;
+    }
+
+    .metodo-pago i {
+      font-size: 1.5rem;
+      color: var(--color-principal);
+    }
+
+    .resumen-item-imagen {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--color-fondo);
+      border-radius: var(--radio-pequeno);
+      color: var(--color-texto-suave);
+      overflow: hidden;
+    }
+
+    .resumen-item-imagen img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .resumen-checkout {
+      position: sticky;
+      top: 24px;
+    }
+
+    .datos-cuenta {
+      background-color: var(--color-fondo);
+      border-radius: var(--radio-pequeno);
+      padding: 12px 14px;
+    }
+
+    .icono-exito {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background-color: #dcfce7;
+      color: var(--color-exito);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <nav class="barra-tienda py-3 mb-4">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a href="/index.html" class="marca"><i class="bi bi-cart3"></i> ShopEase</a>
+      <div class="pasos d-none d-md-flex">
+        <div class="paso completado"><span class="paso-numero"><i class="bi bi-check"></i></span> Carrito</div>
+        <span class="paso-linea"></span>
+        <div class="paso actual" id="pasoPago"><span class="paso-numero">2</span> Pago</div>
+        <span class="paso-linea"></span>
+        <div class="paso" id="pasoConfirmacion"><span class="paso-numero">3</span> Confirmación</div>
+      </div>
+      <a href="/carrito.html" class="text-decoration-none text-secondary" id="enlaceVolver">
+        <i class="bi bi-arrow-left"></i> Volver al carrito
+      </a>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <div id="cargandoCheckout" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-secondary mt-2 mb-0">Preparando tu compra...</p>
+    </div>
+
+    <div id="vistaCheckout" class="d-none">
+      <h1 class="h3 fw-bold mb-4">Finalizar compra</h1>
+
+      <div id="alertaCheckout" class="alert d-none" role="alert"></div>
+
+      <form id="formCheckout" class="row g-4" novalidate>
+        <div class="col-lg-7">
+          <div class="tarjeta p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-geo-alt text-primary"></i> Dirección de envío</h2>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="tipoDireccion" id="direccionRegistrada" value="registrada" checked>
+              <label class="form-check-label" for="direccionRegistrada">
+                Usar mi dirección registrada
+                <span class="d-block text-secondary small" id="textoDireccionRegistrada">—</span>
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="tipoDireccion" id="direccionOtra" value="otra">
+              <label class="form-check-label" for="direccionOtra">Enviar a otra dirección</label>
+            </div>
+
+            <div id="grupoOtraDireccion" class="mt-3 d-none">
+              <label for="inputDireccion" class="form-label fw-medium small">Dirección completa</label>
+              <textarea id="inputDireccion" class="form-control" rows="2" maxlength="200" placeholder="Colonia, calle, número de casa, ciudad"></textarea>
+              <div class="invalid-feedback" id="errorDireccion"></div>
+            </div>
+          </div>
+
+          <div class="tarjeta p-4">
+            <h2 class="h5 fw-bold mb-1"><i class="bi bi-credit-card text-primary"></i> Método de pago</h2>
+            <p class="text-secondary small mb-3">Pago simulado: no se realiza ningún cobro real.</p>
+
+            <div class="row g-2 mb-4">
+              <div class="col-4">
+                <input type="radio" class="btn-check" name="metodoPago" id="pagoTarjeta" value="TARJETA" checked>
+                <label class="metodo-pago d-flex flex-column align-items-center text-center gap-1" for="pagoTarjeta">
+                  <i class="bi bi-credit-card-2-front"></i>
+                  <span class="fw-medium small">Tarjeta</span>
+                </label>
+              </div>
+              <div class="col-4">
+                <input type="radio" class="btn-check" name="metodoPago" id="pagoTransferencia" value="TRANSFERENCIA">
+                <label class="metodo-pago d-flex flex-column align-items-center text-center gap-1" for="pagoTransferencia">
+                  <i class="bi bi-bank"></i>
+                  <span class="fw-medium small">Transferencia</span>
+                </label>
+              </div>
+              <div class="col-4">
+                <input type="radio" class="btn-check" name="metodoPago" id="pagoBilletera" value="BILLETERA">
+                <label class="metodo-pago d-flex flex-column align-items-center text-center gap-1" for="pagoBilletera">
+                  <i class="bi bi-wallet2"></i>
+                  <span class="fw-medium small">Billetera digital</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="panelTarjeta" class="panel-pago">
+              <div class="mb-3">
+                <label for="tarjetaTitular" class="form-label fw-medium small">Nombre del titular</label>
+                <input type="text" id="tarjetaTitular" class="form-control" placeholder="Como aparece en la tarjeta" maxlength="60" autocomplete="off">
+                <div class="invalid-feedback"></div>
+              </div>
+              <div class="mb-3">
+                <label for="tarjetaNumero" class="form-label fw-medium small">Número de tarjeta</label>
+                <div class="input-group has-validation">
+                  <input type="text" id="tarjetaNumero" class="form-control" placeholder="1234 5678 9012 3456" inputmode="numeric" maxlength="19" autocomplete="off">
+                  <span class="input-group-text" id="marcaTarjeta"><i class="bi bi-credit-card"></i></span>
+                  <div class="invalid-feedback"></div>
+                </div>
+                <div class="form-text">Para probar puedes usar 4111 1111 1111 1111.</div>
+              </div>
+              <div class="row g-3">
+                <div class="col-6">
+                  <label for="tarjetaVencimiento" class="form-label fw-medium small">Vencimiento</label>
+                  <input type="text" id="tarjetaVencimiento" class="form-control" placeholder="MM/AA" inputmode="numeric" maxlength="5" autocomplete="off">
+                  <div class="invalid-feedback"></div>
+                </div>
+                <div class="col-6">
+                  <label for="tarjetaCvv" class="form-label fw-medium small">CVV</label>
+                  <input type="password" id="tarjetaCvv" class="form-control" placeholder="123" inputmode="numeric" maxlength="4" autocomplete="off">
+                  <div class="invalid-feedback"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="panelTransferencia" class="panel-pago d-none">
+              <div class="datos-cuenta small mb-3">
+                <p class="fw-semibold mb-1">Transfiere el total a esta cuenta:</p>
+                <p class="mb-0">Banco: Banco ShopEase · Cuenta de ahorro: 2000-1234-5678</p>
+                <p class="mb-0">A nombre de: ShopEase S.A.</p>
+              </div>
+              <div class="mb-3">
+                <label for="transferenciaBanco" class="form-label fw-medium small">Banco de origen</label>
+                <select id="transferenciaBanco" class="form-select">
+                  <option value="">Selecciona tu banco</option>
+                  <option>Banco Atlántida</option>
+                  <option>BAC Credomatic</option>
+                  <option>Banpaís</option>
+                  <option>Ficohsa</option>
+                  <option>Banco de Occidente</option>
+                  <option>Banrural</option>
+                </select>
+                <div class="invalid-feedback"></div>
+              </div>
+              <div>
+                <label for="transferenciaComprobante" class="form-label fw-medium small">Número de comprobante</label>
+                <input type="text" id="transferenciaComprobante" class="form-control" placeholder="Ej. 20261205001" inputmode="numeric" maxlength="20" autocomplete="off">
+                <div class="invalid-feedback"></div>
+              </div>
+            </div>
+
+            <div id="panelBilletera" class="panel-pago d-none">
+              <div class="mb-3">
+                <label for="billeteraProveedor" class="form-label fw-medium small">Billetera</label>
+                <select id="billeteraProveedor" class="form-select">
+                  <option value="">Selecciona tu billetera</option>
+                  <option>Tigo Money</option>
+                  <option>PayPal</option>
+                </select>
+                <div class="invalid-feedback"></div>
+              </div>
+              <div>
+                <label for="billeteraCuenta" class="form-label fw-medium small" id="etiquetaBilleteraCuenta">Número de teléfono o correo</label>
+                <input type="text" id="billeteraCuenta" class="form-control" maxlength="60" autocomplete="off">
+                <div class="invalid-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="tarjeta p-4 resumen-checkout">
+            <h2 class="h5 fw-bold mb-3">Resumen del pedido</h2>
+            <div id="listaResumen" class="mb-3"></div>
+
+            <hr>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-secondary">Subtotal</span>
+              <span id="subtotal">$0.00</span>
+            </div>
+            <div id="filaDescuento" class="d-flex justify-content-between mb-2 text-success d-none">
+              <span id="etiquetaDescuento">Descuento</span>
+              <span id="descuento">-$0.00</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-secondary">ISV (15%)</span>
+              <span id="impuesto">$0.00</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-secondary">Envío</span>
+              <span class="text-success fw-medium">Gratis</span>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+              <span>Total a pagar</span>
+              <span id="total">$0.00</span>
+            </div>
+
+            <button type="submit" id="btnConfirmar" class="btn btn-primary w-100 py-2">
+              <span id="textoConfirmar"><i class="bi bi-lock"></i> Confirmar y pagar</span>
+              <span id="spinnerConfirmar" class="spinner-border spinner-border-sm d-none" role="status"></span>
+            </button>
+            <p class="text-secondary small text-center mt-3 mb-0">
+              <i class="bi bi-shield-check"></i> Los datos de pago no se guardan ni se envían al servidor.
+            </p>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div id="vistaExito" class="d-none">
+      <div class="tarjeta p-4 p-md-5 mx-auto text-center" style="max-width: 560px;">
+        <div class="icono-exito mb-3"><i class="bi bi-check-lg"></i></div>
+        <h1 class="h3 fw-bold mb-1">¡Compra realizada!</h1>
+        <p class="text-secondary mb-4">Gracias por tu compra. Tu pago fue aprobado y tu pedido ya está en proceso.</p>
+
+        <div class="text-start datos-cuenta mb-4">
+          <div class="d-flex justify-content-between py-1"><span class="text-secondary">Pedido</span><span class="fw-semibold" id="exitoPedido">—</span></div>
+          <div class="d-flex justify-content-between py-1"><span class="text-secondary">Estado</span><span class="badge text-bg-success align-self-center" id="exitoEstado">PAGADO</span></div>
+          <div class="d-flex justify-content-between py-1"><span class="text-secondary">Método de pago</span><span id="exitoMetodo">—</span></div>
+          <div class="d-flex justify-content-between py-1 gap-3"><span class="text-secondary">Referencia</span><span class="text-break text-end" id="exitoReferencia">—</span></div>
+          <div class="d-flex justify-content-between py-1 gap-3"><span class="text-secondary">Envío a</span><span class="text-end" id="exitoDireccion">—</span></div>
+          <div class="d-flex justify-content-between pt-2 mt-1 border-top fw-bold"><span>Total pagado</span><span id="exitoTotal">—</span></div>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+          <a href="/pedidos.html" class="btn btn-primary"><i class="bi bi-box-seam"></i> Ver mis pedidos</a>
+          <a href="/index.html" class="btn btn-outline-secondary">Seguir comprando</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/js/checkout.js"></script>
+</body>
+</html>
