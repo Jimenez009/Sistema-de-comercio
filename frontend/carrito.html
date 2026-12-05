@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi carrito | ShopEase</title>
+  <style>
+    .carrito-imagen {
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--color-fondo);
+      border-radius: var(--radio-pequeno);
+      color: var(--color-texto-suave);
+      font-size: 1.8rem;
+      overflow: hidden;
+    }
+
+    .carrito-imagen img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .carrito-item + .carrito-item {
+      border-top: 1px solid var(--color-borde);
+    }
+
+    .carrito-item .input-group.cantidad-grupo {
+      width: 124px;
+      flex: 0 0 124px;
+    }
+
+    .carrito-info {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .carrito-subtotal {
+      min-width: 96px;
+    }
+
+    .resumen-carrito {
+      position: sticky;
+      top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="barra-tienda py-3 mb-4">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a href="/index.html" class="marca"><i class="bi bi-cart3"></i> ShopEase</a>
+      <div class="d-flex align-items-center gap-3">
+        <a href="/index.html" class="text-decoration-none text-secondary d-none d-sm-inline">
+          <i class="bi bi-shop"></i> Catálogo
+        </a>
+        <a href="/pedidos.html" class="text-decoration-none text-secondary d-none d-sm-inline">
+          <i class="bi bi-box-seam"></i> Mis pedidos
+        </a>
+        <div class="dropdown">
+          <button class="btn btn-light border dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle"></i> <span id="nombreUsuario">Mi cuenta</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/perfil.html"><i class="bi bi-person"></i> Mi perfil</a></li>
+            <li><a class="dropdown-item" href="/pedidos.html"><i class="bi bi-box-seam"></i> Mis pedidos</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button id="btnCerrarSesion" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <h1 class="h3 fw-bold mb-4">Mi carrito</h1>
+
+    <div id="alertaCarrito" class="alert d-none" role="alert"></div>
+
+    <div id="cargandoCarrito" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-secondary mt-2 mb-0">Cargando tu carrito...</p>
+    </div>
+
+    <div id="carritoVacio" class="tarjeta p-5 text-center d-none">
+      <i class="bi bi-cart-x display-4 text-secondary"></i>
+      <h2 class="h5 fw-bold mt-3">Tu carrito está vacío</h2>
+      <p class="text-secondary">Agrega productos desde el catálogo para comenzar tu compra.</p>
+      <a href="/index.html" class="btn btn-primary">Ir al catálogo</a>
+    </div>
+
+    <div id="carritoContenido" class="row g-4 d-none">
+      <div class="col-lg-8">
+        <div class="tarjeta p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 fw-bold mb-0">Artículos (<span id="cantidadProductos">0</span>)</h2>
+            <button id="btnVaciar" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i> Vaciar carrito
+            </button>
+          </div>
+          <div id="listaCarrito"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="tarjeta p-4 resumen-carrito">
+          <h2 class="h5 fw-bold mb-3">Resumen del carrito</h2>
+
+          <label for="inputCupon" class="form-label fw-medium small">Cupón de descuento</label>
+          <div class="input-group mb-2">
+            <input type="text" id="inputCupon" class="form-control text-uppercase" placeholder="Introduce tu cupón" maxlength="30">
+            <button id="btnAplicarCupon" class="btn btn-outline-primary">Aplicar</button>
+          </div>
+          <div id="mensajeCupon" class="small mb-3"></div>
+
+          <hr>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-secondary">Subtotal</span>
+            <span id="subtotal">$0.00</span>
+          </div>
+          <div id="filaDescuento" class="d-flex justify-content-between mb-2 text-success d-none">
+            <span id="etiquetaDescuento">Descuento</span>
+            <span id="descuento">-$0.00</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-secondary">ISV (15%)</span>
+            <span id="impuesto">$0.00</span>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+            <span>Total</span>
+            <span id="total">$0.00</span>
+          </div>
+
+          <button id="btnProcederPago" class="btn btn-primary w-100 py-2">
+            Proceder al pago <i class="bi bi-arrow-right"></i>
+          </button>
+          <p class="text-secondary small text-center mt-3 mb-0">
+            <i class="bi bi-shield-lock"></i> Pago simulado y seguro
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/js/carrito.js"></script>
+</body>
+</html>
