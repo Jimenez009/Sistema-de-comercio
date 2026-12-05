@@ -1,4 +1,4 @@
-import { api, guardarSesion, obtenerUsuario } from '../api/apiClient.js';
+import { api, guardarSesion, obtenerUsuario, cerrarSesion } from '../api/apiClient.js';
 
 const formLogin = document.getElementById('formLogin');
 const inputEmail = document.getElementById('email');
@@ -19,10 +19,35 @@ function redirigirSegunRol(rol) {
   }
 }
 
+const NOMBRES_ROL = { ADMIN: 'Administrador', GESTOR: 'Gestor', CLIENTE: 'Cliente' };
+
+function mostrarSesionActiva(usuario) {
+  const destino = usuario.rol === 'CLIENTE' ? 'a la tienda' : 'al panel';
+  document.getElementById('sesionNombre').textContent = usuario.nombre;
+  document.getElementById('sesionRol').textContent = NOMBRES_ROL[usuario.rol] || usuario.rol;
+  document.getElementById('btnContinuar').textContent = `Continuar ${destino}`;
+  document.getElementById('sesionActiva').classList.remove('d-none');
+  formLogin.classList.add('d-none');
+  document.getElementById('enlaceRegistro').classList.add('d-none');
+}
+
 const usuarioActual = obtenerUsuario();
 if (usuarioActual) {
-  redirigirSegunRol(usuarioActual.rol);
+  mostrarSesionActiva(usuarioActual);
 }
+
+document.getElementById('btnContinuar').addEventListener('click', () => {
+  redirigirSegunRol(usuarioActual.rol);
+});
+
+document.getElementById('btnCambiarCuenta').addEventListener('click', () => {
+  cerrarSesion();
+  localStorage.removeItem('cuponCarrito');
+  document.getElementById('sesionActiva').classList.add('d-none');
+  formLogin.classList.remove('d-none');
+  document.getElementById('enlaceRegistro').classList.remove('d-none');
+  inputEmail.focus();
+});
 
 function mostrarError(mensaje) {
   alertaError.textContent = mensaje;

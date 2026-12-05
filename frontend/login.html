@@ -18,6 +18,22 @@
 
       <div id="alertaError" class="alert alert-danger d-none" role="alert"></div>
 
+      <div id="sesionActiva" class="d-none">
+        <div class="alert alert-primary d-flex align-items-center gap-3 mb-4" role="status">
+          <i class="bi bi-person-check fs-3"></i>
+          <div class="small">
+            Ya iniciaste sesión como <strong id="sesionNombre"></strong>
+            <span class="d-block">Rol: <span class="badge text-bg-primary" id="sesionRol"></span></span>
+          </div>
+        </div>
+        <div class="d-grid gap-2">
+          <button type="button" id="btnContinuar" class="btn btn-primary py-2">Continuar</button>
+          <button type="button" id="btnCambiarCuenta" class="btn btn-outline-secondary py-2">
+            <i class="bi bi-box-arrow-right"></i> Cerrar sesión y usar otra cuenta
+          </button>
+        </div>
+      </div>
+
       <form id="formLogin" novalidate>
         <div class="mb-3">
           <label for="email" class="form-label fw-medium">Correo electrónico</label>
@@ -46,7 +62,7 @@
         </button>
       </form>
 
-      <p class="text-center small mt-4 mb-0">
+      <p class="text-center small mt-4 mb-0" id="enlaceRegistro">
         ¿No tienes cuenta?
         <a href="/registro.html" class="fw-medium text-decoration-none">Regístrate aquí</a>
       </p>
