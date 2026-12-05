@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis pedidos | ShopEase</title>
+  <style>
+    .pedido-tarjeta {
+      overflow: hidden;
+    }
+
+    .pedido-encabezado {
+      cursor: pointer;
+    }
+
+    .pedido-encabezado:hover {
+      background-color: #fafafa;
+    }
+
+    .pedido-encabezado .bi-chevron-down {
+      transition: transform 0.2s;
+    }
+
+    .pedido-encabezado[aria-expanded="true"] .bi-chevron-down {
+      transform: rotate(180deg);
+    }
+
+    .etiqueta-dato {
+      color: var(--color-texto-suave);
+      font-size: 0.8rem;
+    }
+
+    .seguimiento {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 8px 0 4px;
+    }
+
+    .seguimiento::before {
+      content: '';
+      position: absolute;
+      top: 15px;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background-color: var(--color-borde);
+    }
+
+    .seguimiento-progreso {
+      position: absolute;
+      top: 15px;
+      left: 12%;
+      height: 2px;
+      background-color: var(--color-exito);
+    }
+
+    .seguimiento-paso {
+      position: relative;
+      flex: 1;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--color-texto-suave);
+    }
+
+    .seguimiento-icono {
+      width: 32px;
+      height: 32px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--color-tarjeta);
+      border: 2px solid var(--color-borde);
+      position: relative;
+      z-index: 1;
+    }
+
+    .seguimiento-paso.hecho {
+      color: var(--color-texto);
+      font-weight: 500;
+    }
+
+    .seguimiento-paso.hecho .seguimiento-icono {
+      background-color: var(--color-exito);
+      border-color: var(--color-exito);
+      color: #ffffff;
+    }
+
+    .seguimiento-paso.actual .seguimiento-icono {
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2);
+    }
+
+    .pedido-detalle {
+      background-color: #fcfcfd;
+      border-top: 1px solid var(--color-borde);
+    }
+
+    .detalle-item-imagen {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--color-fondo);
+      border-radius: var(--radio-pequeno);
+      color: var(--color-texto-suave);
+      overflow: hidden;
+    }
+
+    .detalle-item-imagen img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .filtros-estado .btn {
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="barra-tienda py-3 mb-4">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a href="/index.html" class="marca"><i class="bi bi-cart3"></i> ShopEase</a>
+      <div class="d-flex align-items-center gap-3">
+        <a href="/index.html" class="text-decoration-none text-secondary d-none d-sm-inline">
+          <i class="bi bi-shop"></i> Catálogo
+        </a>
+        <a href="/carrito.html" class="text-decoration-none text-secondary d-none d-sm-inline">
+          <i class="bi bi-cart3"></i> Carrito
+        </a>
+        <div class="dropdown">
+          <button class="btn btn-light border dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle"></i> <span id="nombreUsuario">Mi cuenta</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/perfil.html"><i class="bi bi-person"></i> Mi perfil</a></li>
+            <li><a class="dropdown-item" href="/carrito.html"><i class="bi bi-cart3"></i> Mi carrito</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button id="btnCerrarSesion" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Mis pedidos</h1>
+        <p class="text-secondary mb-0">Consulta el historial y el estado de tus compras.</p>
+      </div>
+      <div class="input-group" style="max-width: 260px;">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" id="buscarPedido" class="form-control" placeholder="Buscar por número" inputmode="numeric" maxlength="10">
+      </div>
+    </div>
+
+    <div id="alertaPedidos" class="alert d-none" role="alert"></div>
+
+    <div id="resumenPedidos" class="row g-3 mb-4 d-none">
+      <div class="col-6 col-md-3">
+        <div class="tarjeta p-3 h-100">
+          <p class="kpi-titulo mb-1">Pedidos realizados</p>
+          <p class="kpi-valor mb-0" id="totalPedidos">0</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="tarjeta p-3 h-100">
+          <p class="kpi-titulo mb-1">En proceso</p>
+          <p class="kpi-valor mb-0" id="pedidosEnProceso">0</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="tarjeta p-3 h-100">
+          <p class="kpi-titulo mb-1">Entregados</p>
+          <p class="kpi-valor mb-0" id="pedidosEntregados">0</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="tarjeta p-3 h-100">
+          <p class="kpi-titulo mb-1">Total invertido</p>
+          <p class="kpi-valor mb-0" id="totalInvertido">$0.00</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="filtrosEstado" class="filtros-estado d-flex flex-wrap gap-2 mb-3 d-none">
+      <button class="btn btn-sm btn-primary" data-estado="">Todos</button>
+      <button class="btn btn-sm btn-outline-secondary" data-estado="PENDIENTE">Pendientes</button>
+      <button class="btn btn-sm btn-outline-secondary" data-estado="PAGADO">Pagados</button>
+      <button class="btn btn-sm btn-outline-secondary" data-estado="ENVIADO">Enviados</button>
+      <button class="btn btn-sm btn-outline-secondary" data-estado="ENTREGADO">Entregados</button>
+      <button class="btn btn-sm btn-outline-secondary" data-estado="CANCELADO">Cancelados</button>
+    </div>
+
+    <div id="cargandoPedidos" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-secondary mt-2 mb-0">Cargando tus pedidos...</p>
+    </div>
+
+    <div id="sinPedidos" class="tarjeta p-5 text-center d-none">
+      <i class="bi bi-box-seam display-4 text-secondary"></i>
+      <h2 class="h5 fw-bold mt-3">Aún no tienes pedidos</h2>
+      <p class="text-secondary">Cuando realices una compra, aquí podrás seguir su estado.</p>
+      <a href="/index.html" class="btn btn-primary">Ir al catálogo</a>
+    </div>
+
+    <div id="sinResultados" class="tarjeta p-4 text-center text-secondary d-none">
+      <i class="bi bi-funnel"></i> No hay pedidos que coincidan con el filtro.
+    </div>
+
+    <div id="listaPedidos" class="d-flex flex-column gap-3"></div>
+
+    <nav id="paginacion" class="mt-4 d-none" aria-label="Paginación de pedidos">
+      <ul class="pagination justify-content-center mb-0"></ul>
+    </nav>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/js/pedidos.js"></script>
+</body>
+</html>
