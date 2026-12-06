@@ -187,3 +187,28 @@ body {
   font-size: 0.8rem;
   font-weight: 500;
 }
+
+.producto-tarjeta {
+    min-height: 100%;
+}
+
+.producto-tarjeta .producto-nombre {
+    min-height: 42px;
+}
+
+.producto-tarjeta p {
+    overflow-wrap: anywhere;
+}
+
+.producto-tarjeta .btn {
+    width: 100%;
+}
+
+.page-link {
+    color: var(--color-principal);
+}
+
+.page-item.active .page-link {
+    background-color: var(--color-principal);
+    border-color: var(--color-principal);
+}
