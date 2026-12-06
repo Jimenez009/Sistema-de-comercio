@@ -7,3 +7,7 @@ import './css/styles.css';
 if (document.getElementById('contenedorProductos')) {
     import('./js/catalogo.js');
 }
+
+if (document.getElementById('formRegistro')) {
+    import('./js/registro.js');
+}
