@@ -2,3 +2,8 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import './css/styles.css';
+
+// Cargar funcionalidades según la página
+if (document.getElementById('contenedorProductos')) {
+    import('./js/catalogo.js');
+}
