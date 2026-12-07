@@ -1,135 +1,127 @@
-CREATE TABLE IF NOT EXISTS roles (
-    id_rol SERIAL PRIMARY KEY,
-    nombre VARCHAR(30) UNIQUE NOT NULL,
-    descripcion VARCHAR(150)
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+--entregable script sql
+
+CREATE TABLE public.roles (
+  id_rol integer NOT NULL DEFAULT nextval('roles_id_rol_seq'::regclass),
+  nombre character varying NOT NULL UNIQUE,
+  descripcion character varying,
+  CONSTRAINT roles_pkey PRIMARY KEY (id_rol)
 );
-
-CREATE TABLE IF NOT EXISTS usuarios (
-    id_usuario SERIAL PRIMARY KEY,
-    id_rol INT NOT NULL REFERENCES roles(id_rol),
-    email VARCHAR(120) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    activo BOOLEAN DEFAULT TRUE,
-    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE public.usuarios (
+  id_usuario integer NOT NULL DEFAULT nextval('usuarios_id_usuario_seq'::regclass),
+  id_rol integer NOT NULL,
+  email character varying NOT NULL UNIQUE,
+  password_hash character varying NOT NULL,
+  activo boolean DEFAULT true,
+  creado_en timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT usuarios_pkey PRIMARY KEY (id_usuario),
+  CONSTRAINT usuarios_id_rol_fkey FOREIGN KEY (id_rol) REFERENCES public.roles(id_rol)
 );
-
-CREATE TABLE IF NOT EXISTS clientes (
-    id_cliente SERIAL PRIMARY KEY,
-    id_usuario INT UNIQUE NOT NULL REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
-    nombre VARCHAR(80) NOT NULL,
-    apellido VARCHAR(80) NOT NULL,
-    telefono VARCHAR(20),
-    direccion TEXT NOT NULL,
-    ciudad VARCHAR(80) NOT NULL
+CREATE TABLE public.clientes (
+  id_cliente integer NOT NULL DEFAULT nextval('clientes_id_cliente_seq'::regclass),
+  id_usuario integer NOT NULL UNIQUE,
+  nombre character varying NOT NULL,
+  apellido character varying NOT NULL,
+  telefono character varying,
+  direccion text NOT NULL,
+  ciudad character varying NOT NULL,
+  CONSTRAINT clientes_pkey PRIMARY KEY (id_cliente),
+  CONSTRAINT clientes_id_usuario_fkey FOREIGN KEY (id_usuario) REFERENCES public.usuarios(id_usuario)
 );
-
-CREATE TABLE IF NOT EXISTS categorias (
-    id_categoria SERIAL PRIMARY KEY,
-    nombre VARCHAR(80) UNIQUE NOT NULL,
-    descripcion TEXT,
-    activa BOOLEAN DEFAULT TRUE
+CREATE TABLE public.categorias (
+  id_categoria integer NOT NULL DEFAULT nextval('categorias_id_categoria_seq'::regclass),
+  nombre character varying NOT NULL UNIQUE,
+  descripcion text,
+  activa boolean DEFAULT true,
+  CONSTRAINT categorias_pkey PRIMARY KEY (id_categoria)
 );
-
-CREATE TABLE IF NOT EXISTS productos (
-    id_producto SERIAL PRIMARY KEY,
-    id_categoria INT NOT NULL REFERENCES categorias(id_categoria),
-    sku VARCHAR(40) UNIQUE NOT NULL,
-    nombre VARCHAR(120) NOT NULL,
-    descripcion TEXT,
-    precio NUMERIC(10, 2) NOT NULL CHECK (precio >= 0),
-    stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
-    imagen_url TEXT,
-    activo BOOLEAN DEFAULT TRUE,
-    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE public.productos (
+  id_producto integer NOT NULL DEFAULT nextval('productos_id_producto_seq'::regclass),
+  id_categoria integer NOT NULL,
+  sku character varying NOT NULL UNIQUE,
+  nombre character varying NOT NULL,
+  descripcion text,
+  precio numeric NOT NULL CHECK (precio >= 0::numeric),
+  stock integer NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  imagen_url text,
+  activo boolean DEFAULT true,
+  creado_en timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT productos_pkey PRIMARY KEY (id_producto),
+  CONSTRAINT productos_id_categoria_fkey FOREIGN KEY (id_categoria) REFERENCES public.categorias(id_categoria)
 );
-
-CREATE TABLE IF NOT EXISTS cupones (
-    id_cupon SERIAL PRIMARY KEY,
-    codigo VARCHAR(30) UNIQUE NOT NULL,
-    tipo_descuento VARCHAR(15) NOT NULL CHECK (tipo_descuento IN ('PORCENTAJE', 'MONTO_FIJO')),
-    valor NUMERIC(10, 2) NOT NULL CHECK (valor > 0),
-    fecha_expiracion DATE NOT NULL,
-    usos_maximos INT NOT NULL DEFAULT 100,
-    usos_actuales INT NOT NULL DEFAULT 0,
-    activo BOOLEAN DEFAULT TRUE
+CREATE TABLE public.cupones (
+  id_cupon integer NOT NULL DEFAULT nextval('cupones_id_cupon_seq'::regclass),
+  codigo character varying NOT NULL UNIQUE,
+  tipo_descuento character varying NOT NULL CHECK (tipo_descuento::text = ANY (ARRAY['PORCENTAJE'::character varying, 'MONTO_FIJO'::character varying]::text[])),
+  valor numeric NOT NULL CHECK (valor > 0::numeric),
+  fecha_expiracion date NOT NULL,
+  usos_maximos integer NOT NULL DEFAULT 100,
+  usos_actuales integer NOT NULL DEFAULT 0,
+  activo boolean DEFAULT true,
+  CONSTRAINT cupones_pkey PRIMARY KEY (id_cupon)
 );
-
-CREATE TABLE IF NOT EXISTS carritos (
-    id_carrito SERIAL PRIMARY KEY,
-    id_cliente INT UNIQUE NOT NULL REFERENCES clientes(id_cliente) ON DELETE CASCADE,
-    actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE public.carritos (
+  id_carrito integer NOT NULL DEFAULT nextval('carritos_id_carrito_seq'::regclass),
+  id_cliente integer NOT NULL UNIQUE,
+  actualizado_en timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT carritos_pkey PRIMARY KEY (id_carrito),
+  CONSTRAINT carritos_id_cliente_fkey FOREIGN KEY (id_cliente) REFERENCES public.clientes(id_cliente)
 );
-
-CREATE TABLE IF NOT EXISTS detalle_carritos (
-    id_detalle_carrito SERIAL PRIMARY KEY,
-    id_carrito INT NOT NULL REFERENCES carritos(id_carrito) ON DELETE CASCADE,
-    id_producto INT NOT NULL REFERENCES productos(id_producto),
-    cantidad INT NOT NULL CHECK (cantidad > 0),
-    UNIQUE (id_carrito, id_producto)
+CREATE TABLE public.detalle_carritos (
+  id_detalle_carrito integer NOT NULL DEFAULT nextval('detalle_carritos_id_detalle_carrito_seq'::regclass),
+  id_carrito integer NOT NULL,
+  id_producto integer NOT NULL,
+  cantidad integer NOT NULL CHECK (cantidad > 0),
+  CONSTRAINT detalle_carritos_pkey PRIMARY KEY (id_detalle_carrito),
+  CONSTRAINT detalle_carritos_id_carrito_fkey FOREIGN KEY (id_carrito) REFERENCES public.carritos(id_carrito),
+  CONSTRAINT detalle_carritos_id_producto_fkey FOREIGN KEY (id_producto) REFERENCES public.productos(id_producto)
 );
-
-CREATE TABLE IF NOT EXISTS pedidos (
-    id_pedido SERIAL PRIMARY KEY,
-    id_cliente INT NOT NULL REFERENCES clientes(id_cliente),
-    id_cupon INT NULL REFERENCES cupones(id_cupon),
-    subtotal NUMERIC(10, 2) NOT NULL,
-    descuento NUMERIC(10, 2) NOT NULL DEFAULT 0,
-    impuesto NUMERIC(10, 2) NOT NULL DEFAULT 0,
-    total NUMERIC(10, 2) NOT NULL,
-    estado VARCHAR(20) NOT NULL DEFAULT 'PAGADO'
-        CHECK (estado IN ('PENDIENTE', 'PAGADO', 'ENVIADO', 'ENTREGADO', 'CANCELADO')),
-    direccion_envio TEXT NOT NULL,
-    fecha_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE public.pedidos (
+  id_pedido integer NOT NULL DEFAULT nextval('pedidos_id_pedido_seq'::regclass),
+  id_cliente integer NOT NULL,
+  id_cupon integer,
+  subtotal numeric NOT NULL,
+  descuento numeric NOT NULL DEFAULT 0,
+  impuesto numeric NOT NULL DEFAULT 0,
+  total numeric NOT NULL,
+  estado character varying NOT NULL DEFAULT 'PAGADO'::character varying CHECK (estado::text = ANY (ARRAY['PENDIENTE'::character varying, 'PAGADO'::character varying, 'ENVIADO'::character varying, 'ENTREGADO'::character varying, 'CANCELADO'::character varying]::text[])),
+  direccion_envio text NOT NULL,
+  fecha_pedido timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT pedidos_pkey PRIMARY KEY (id_pedido),
+  CONSTRAINT pedidos_id_cliente_fkey FOREIGN KEY (id_cliente) REFERENCES public.clientes(id_cliente),
+  CONSTRAINT pedidos_id_cupon_fkey FOREIGN KEY (id_cupon) REFERENCES public.cupones(id_cupon)
 );
-
-CREATE TABLE IF NOT EXISTS detalle_pedidos (
-    id_detalle_pedido SERIAL PRIMARY KEY,
-    id_pedido INT NOT NULL REFERENCES pedidos(id_pedido) ON DELETE CASCADE,
-    id_producto INT NOT NULL REFERENCES productos(id_producto),
-    cantidad INT NOT NULL CHECK (cantidad > 0),
-    precio_unitario NUMERIC(10, 2) NOT NULL,
-    subtotal NUMERIC(10, 2) NOT NULL
+CREATE TABLE public.detalle_pedidos (
+  id_detalle_pedido integer NOT NULL DEFAULT nextval('detalle_pedidos_id_detalle_pedido_seq'::regclass),
+  id_pedido integer NOT NULL,
+  id_producto integer NOT NULL,
+  cantidad integer NOT NULL CHECK (cantidad > 0),
+  precio_unitario numeric NOT NULL,
+  subtotal numeric NOT NULL,
+  CONSTRAINT detalle_pedidos_pkey PRIMARY KEY (id_detalle_pedido),
+  CONSTRAINT detalle_pedidos_id_pedido_fkey FOREIGN KEY (id_pedido) REFERENCES public.pedidos(id_pedido),
+  CONSTRAINT detalle_pedidos_id_producto_fkey FOREIGN KEY (id_producto) REFERENCES public.productos(id_producto)
 );
-
-CREATE TABLE IF NOT EXISTS pagos (
-    id_pago SERIAL PRIMARY KEY,
-    id_pedido INT UNIQUE NOT NULL REFERENCES pedidos(id_pedido),
-    metodo_pago VARCHAR(30) NOT NULL CHECK (metodo_pago IN ('TARJETA', 'TRANSFERENCIA', 'BILLETERA')),
-    referencia_transaccion VARCHAR(80) UNIQUE NOT NULL,
-    monto NUMERIC(10, 2) NOT NULL,
-    estado_pago VARCHAR(20) NOT NULL DEFAULT 'APROBADO',
-    fecha_pago TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE public.pagos (
+  id_pago integer NOT NULL DEFAULT nextval('pagos_id_pago_seq'::regclass),
+  id_pedido integer NOT NULL UNIQUE,
+  metodo_pago character varying NOT NULL CHECK (metodo_pago::text = ANY (ARRAY['TARJETA'::character varying, 'TRANSFERENCIA'::character varying, 'BILLETERA'::character varying]::text[])),
+  referencia_transaccion character varying NOT NULL UNIQUE,
+  monto numeric NOT NULL,
+  estado_pago character varying NOT NULL DEFAULT 'APROBADO'::character varying,
+  fecha_pago timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT pagos_pkey PRIMARY KEY (id_pago),
+  CONSTRAINT pagos_id_pedido_fkey FOREIGN KEY (id_pedido) REFERENCES public.pedidos(id_pedido)
 );
-
-CREATE TABLE IF NOT EXISTS bitacora (
-    id_bitacora SERIAL PRIMARY KEY,
-    id_usuario INT NULL REFERENCES usuarios(id_usuario),
-    accion VARCHAR(50) NOT NULL,
-    tabla_afectada VARCHAR(50) NOT NULL,
-    descripcion TEXT NOT NULL,
-    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE public.bitacora (
+  id_bitacora integer NOT NULL DEFAULT nextval('bitacora_id_bitacora_seq'::regclass),
+  id_usuario integer,
+  accion character varying NOT NULL,
+  tabla_afectada character varying NOT NULL,
+  descripcion text NOT NULL,
+  fecha timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT bitacora_pkey PRIMARY KEY (id_bitacora),
+  CONSTRAINT bitacora_id_usuario_fkey FOREIGN KEY (id_usuario) REFERENCES public.usuarios(id_usuario)
 );
-
-INSERT INTO roles (nombre, descripcion) VALUES
-('ADMIN', 'Administrador total del sistema'),
-('GESTOR', 'Gestor de catálogo e inventario'),
-('CLIENTE', 'Comprador registrado')
-ON CONFLICT (nombre) DO NOTHING;
-
-INSERT INTO categorias (nombre, descripcion) VALUES
-('Electrónica', 'Dispositivos, audio y accesorios tecnológicos'),
-('Moda', 'Ropa, calzado y accesorios'),
-('Hogar', 'Artículos para el hogar y oficina')
-ON CONFLICT (nombre) DO NOTHING;
-
-INSERT INTO productos (id_categoria, sku, nombre, descripcion, precio, stock, imagen_url) VALUES
-(1, 'ELEC-001', 'Reloj Inteligente Serie 8', 'Smartwatch con monitor cardíaco y GPS', 199.99, 25, 'https://via.placeholder.com/300x200?text=Smartwatch'),
-(1, 'ELEC-002', 'Audífonos Inalámbricos Pro', 'Cancelación activa de ruido', 89.99, 40, 'https://via.placeholder.com/300x200?text=Audifonos'),
-(2, 'MODA-001', 'Mochila Ergonómica', 'Compartimento acolchado para laptop 15.6', 49.99, 15, 'https://via.placeholder.com/300x200?text=Mochila'),
-(3, 'HOG-001', 'Lámpara LED Escritorio', 'Control táctil con 3 tonos de luz', 34.50, 4, 'https://via.placeholder.com/300x200?text=Lampara')
-ON CONFLICT (sku) DO NOTHING;
-
-INSERT INTO cupones (codigo, tipo_descuento, valor, fecha_expiracion, usos_maximos) VALUES
-('BIENVENIDO10', 'PORCENTAJE', 10.00, '2027-12-31', 500),
-('DESCUENTO20', 'MONTO_FIJO', 20.00, '2027-12-31', 100)
-ON CONFLICT (codigo) DO NOTHING;
