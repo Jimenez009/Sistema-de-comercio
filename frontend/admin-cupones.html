@@ -2,41 +2,166 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrar Cupones</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cupones | ShopEase Admin</title>
 </head>
 <body>
-    <div class="container-fluid p-4">
-        <h2>Administración de Cupones</h2>
-        <a href="admin.html">Volver al panel</a>
+  <div class="panel-contenedor">
+    <aside id="barraLateral"
+      class="offcanvas-lg offcanvas-start admin-barra-lateral"
+      tabindex="-1"
+      aria-label="Menú de administración">
+    </aside>
 
-        <div class="mt-4 mb-3">
-            <button class="btn btn-primary" id="nuevoCupon">
-                Crear cupón
-            </button>
+    <div class="panel-contenido">
+      <header class="panel-encabezado px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light border d-lg-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#barraLateral"
+            aria-label="Abrir menú">
+            <i class="bi bi-list"></i>
+          </button>
+          <span class="fw-semibold">Cupones</span>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-bordered">
+        <div class="d-flex align-items-center gap-2 small">
+          <span class="d-none d-sm-inline text-secondary">
+            Hola, <strong id="nombreAdmin" class="text-body"></strong>
+          </span>
+          <span class="badge text-bg-primary" id="rolAdmin"></span>
+        </div>
+      </header>
+
+      <main class="p-3 p-md-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h1 class="h3 fw-bold mb-1">Administración de cupones</h1>
+            <p class="text-secondary mb-0">
+              Consulta y crea códigos de descuento para tus clientes.
+            </p>
+          </div>
+
+          <button class="btn btn-primary" id="nuevoCupon" type="button">
+            <i class="bi bi-plus-lg me-1"></i> Crear cupón
+          </button>
+        </div>
+
+        <div id="alertaCupones" class="alert d-none" role="alert"></div>
+
+        <section class="tarjeta">
+          <div class="p-3 p-md-4">
+            <div class="row g-2 align-items-center mb-3">
+              <div class="col-md-6">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-search"></i>
+                  </span>
+                  <input type="search" class="form-control"
+                    id="buscarCupon"
+                    placeholder="Buscar por código...">
+                </div>
+              </div>
+              <div class="col-md-6 text-md-end">
+                <span class="text-secondary small" id="totalCupones">
+                  Cargando cupones...
+                </span>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
                 <thead>
-                    <tr>
-                        <th>Código</th>
-                        <th>Descuento</th>
-                        <th>Fecha de vencimiento</th>
-                        <th>Estado</th>
-                    </tr>
+                  <tr>
+                    <th>Código</th>
+                    <th>Descuento</th>
+                    <th>Vencimiento</th>
+                    <th>Usos</th>
+                    <th>Estado</th>
+                  </tr>
                 </thead>
                 <tbody id="listaCupones">
-                    <tr>
-                        <td colspan="4">Esperando conexión con cupones...</td>
-                    </tr>
+                  <tr>
+                    <td colspan="5" class="text-center text-secondary py-4">
+                      Cargando cupones...
+                    </td>
+                  </tr>
                 </tbody>
-            </table>
-        </div>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
+  </div>
 
-    <script type="module" src="/src/js-admin/cupones.js"></script>
-    <script type="module" src="/src/main.js"></script>
+  <!-- Modal para crear cupón -->
+  <div class="modal fade" id="modalCupon" tabindex="-1"
+    aria-labelledby="tituloModalCupon" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="formCupon">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5 fw-bold" id="tituloModalCupon">
+              Crear nuevo cupón
+            </h2>
+            <button type="button" class="btn-close"
+              data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="cuponCodigo" class="form-label">Código *</label>
+              <input type="text" class="form-control"
+                id="cuponCodigo" placeholder="Ejemplo: BIENVENIDO10"
+                maxlength="50" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="cuponTipo" class="form-label">Tipo de descuento *</label>
+              <select class="form-select" id="cuponTipo" required>
+                <option value="PORCENTAJE">Porcentaje</option>
+                <option value="FIJO">Monto fijo</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="cuponValor" class="form-label">Valor del descuento *</label>
+              <input type="number" class="form-control"
+                id="cuponValor" min="0.01" step="0.01" required>
+              <div class="form-text">
+                Para porcentaje, introduce un valor como 10 o 15.
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="cuponFecha" class="form-label">Fecha de vencimiento</label>
+              <input type="date" class="form-control" id="cuponFecha">
+            </div>
+
+            <div class="mb-3">
+              <label for="cuponUsos" class="form-label">Usos máximos</label>
+              <input type="number" class="form-control"
+                id="cuponUsos" min="1" step="1"
+                placeholder="Dejar vacío para usos ilimitados">
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light border"
+              data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="guardarCupon">
+              Crear cupón
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/js/admin-cupones.js"></script>
 </body>
 </html>
