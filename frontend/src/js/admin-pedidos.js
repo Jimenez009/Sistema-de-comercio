@@ -20,9 +20,9 @@ function mostrarAlerta(mensaje, tipo = 'danger') {
 }
 
 function moneda(valor) {
-  return Number(valor || 0).toLocaleString('es-HN', {
+  return Number(valor || 0).toLocaleString('en-US', {
     style: 'currency',
-    currency: 'HNL'
+    currency: 'USD'
   });
 }
 

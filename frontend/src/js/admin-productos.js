@@ -1,4 +1,4 @@
-
+import bootstrap from 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { api } from '../api/apiClient.js';
 import { iniciarPanel, escaparHTML } from './panelAdmin.js';
 
@@ -31,9 +31,9 @@ function ocultarAlerta() {
 }
 
 function moneda(valor) {
-  return Number(valor || 0).toLocaleString('es-HN', {
+  return Number(valor || 0).toLocaleString('en-US', {
     style: 'currency',
-    currency: 'HNL'
+    currency: 'USD'
   });
 }
 

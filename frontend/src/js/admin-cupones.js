@@ -1,4 +1,4 @@
-
+import bootstrap from 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { api } from '../api/apiClient.js';
 import { iniciarPanel, escaparHTML } from './panelAdmin.js';
 
@@ -66,7 +66,7 @@ function dibujarCupones(lista) {
   tabla.innerHTML = lista.map(cupon => {
     const descuento = cupon.tipo_descuento === 'PORCENTAJE'
       ? `${cupon.valor}%`
-      : `L ${Number(cupon.valor).toFixed(2)}`;
+      : `$$ ${Number(cupon.valor).toFixed(2)}`;
 
     const usos = cupon.usos_maximos == null
       ? `${cupon.usos_actuales} / Ilimitados`

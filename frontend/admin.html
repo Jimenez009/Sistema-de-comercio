@@ -95,6 +95,54 @@
           </div>
         </div>
 
+          <div class="row g-3 mb-4">
+          <div class="col-xl-8">
+            <div class="tarjeta p-3 p-md-4 h-100">
+              <h2 class="h5 fw-bold mb-1">Ventas mensuales</h2>
+              <p class="text-secondary small mb-3">Total vendido por mes (sin pedidos cancelados).</p>
+              <div style="position: relative; height: 280px;">
+                <canvas id="graficoVentasMensuales" aria-label="Gráfico de ventas mensuales" role="img"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-4">
+            <div class="tarjeta p-3 p-md-4 h-100">
+              <h2 class="h5 fw-bold mb-1">Ingresos por categoría</h2>
+              <p class="text-secondary small mb-3">Distribución de lo vendido.</p>
+              <div style="position: relative; height: 280px;">
+                <canvas id="graficoCategorias" aria-label="Gráfico de ingresos por categoría" role="img"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-8">
+            <div class="tarjeta p-3 p-md-4 h-100">
+              <h2 class="h5 fw-bold mb-1">Productos más vendidos</h2>
+              <p class="text-secondary small mb-3">Top 5 por unidades vendidas.</p>
+              <div style="position: relative; height: 260px;">
+                <canvas id="graficoTopProductos" aria-label="Gráfico de productos más vendidos" role="img"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-4" id="seccionReportes">
+            <div class="tarjeta p-3 p-md-4 h-100">
+              <h2 class="h5 fw-bold mb-1">Reportes de ventas</h2>
+              <p class="text-secondary small mb-3">Descarga el detalle de todas las ventas.</p>
+              <div class="d-grid gap-2">
+                <button type="button" class="btn btn-outline-danger py-2" id="btnReportePdf">
+                  <i class="bi bi-file-earmark-pdf me-2"></i>Descargar PDF
+                </button>
+                <button type="button" class="btn btn-outline-success py-2" id="btnReporteExcel">
+                  <i class="bi bi-file-earmark-excel me-2"></i>Descargar Excel
+                </button>
+              </div>
+              <p class="text-secondary small mt-3 mb-0" id="estadoReporte"></p>
+            </div>
+          </div>
+        </div>
+
         <div class="tarjeta mb-4">
           <div class="p-3 p-md-4">
             <h2 class="h5 fw-bold mb-1">Administración</h2>
