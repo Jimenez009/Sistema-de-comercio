@@ -212,3 +212,140 @@ body {
     background-color: var(--color-principal);
     border-color: var(--color-principal);
 }
+
+
+/* ==========================================
+   ADMINISTRACIÓN - DISEÑO GENERAL
+========================================== */
+
+.panel-contenedor {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.panel-contenido {
+    flex: 1;
+    min-width: 0;
+    background: var(--color-fondo);
+}
+
+.panel-encabezado {
+    min-height: 70px;
+    background: var(--color-tarjeta);
+    border-bottom: 1px solid var(--color-borde);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.panel-encabezado .fw-semibold {
+    font-size: 1.1rem;
+    color: var(--color-texto);
+}
+
+.panel-contenido main {
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.panel-contenido h1 {
+    color: var(--color-texto);
+    letter-spacing: -0.7px;
+}
+
+.panel-contenido .tarjeta {
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+}
+
+.panel-contenido .tarjeta:hover {
+    box-shadow: var(--sombra-hover);
+}
+
+/* Buscador de productos */
+.panel-contenido .input-group-text {
+    background: #ffffff;
+    border-color: var(--color-borde);
+    color: var(--color-texto-suave);
+}
+
+/* Tabla administrativa */
+.panel-contenido .table thead th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 16px;
+    border-bottom: 1px solid var(--color-borde);
+    white-space: nowrap;
+}
+
+.panel-contenido .table tbody td {
+    padding: 15px 16px;
+    color: #475569;
+    border-color: #f1f5f9;
+}
+
+.panel-contenido .table tbody tr:hover {
+    background: var(--color-principal-suave);
+}
+
+/* Modal de productos */
+#modalProducto .modal-content {
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.15);
+}
+
+#modalProducto .modal-header {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--color-borde);
+    padding: 20px 24px;
+}
+
+#modalProducto .modal-body {
+    padding: 24px;
+}
+
+#modalProducto .modal-footer {
+    background: #f8fafc;
+    border-top: 1px solid var(--color-borde);
+    padding: 16px 24px;
+}
+
+#modalProducto .form-label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 991px) {
+    .admin-barra-lateral {
+        width: 280px;
+    }
+
+    .panel-contenido {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .panel-encabezado {
+        min-height: 60px;
+    }
+
+    .panel-contenido main {
+        padding: 18px !important;
+    }
+
+    .panel-contenido h1 {
+        font-size: 1.35rem;
+    }
+
+    #nuevoProducto {
+        width: 100%;
+    }
+}
