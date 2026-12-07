@@ -2,36 +2,98 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrar Pedidos</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos | ShopEase Admin</title>
 </head>
 <body>
-    <div class="container-fluid p-4">
-        <h2>Administración de Pedidos</h2>
-        <a href="admin.html">Volver al panel</a>
+  <div class="panel-contenedor">
+    <aside id="barraLateral"
+      class="offcanvas-lg offcanvas-start admin-barra-lateral"
+      tabindex="-1"
+      aria-label="Menú de administración">
+    </aside>
 
-        <div class="mt-4 table-responsive">
-            <table class="table table-bordered">
+    <div class="panel-contenido">
+      <header class="panel-encabezado px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light border d-lg-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#barraLateral"
+            aria-label="Abrir menú">
+            <i class="bi bi-list"></i>
+          </button>
+          <span class="fw-semibold">Pedidos</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 small">
+          <span class="d-none d-sm-inline text-secondary">
+            Hola, <strong id="nombreAdmin" class="text-body"></strong>
+          </span>
+          <span class="badge text-bg-primary" id="rolAdmin"></span>
+        </div>
+      </header>
+
+      <main class="p-3 p-md-4">
+        <div class="mb-4">
+          <h1 class="h3 fw-bold mb-1">Administración de pedidos</h1>
+          <p class="text-secondary mb-0">
+            Consulta los pedidos realizados por los clientes.
+          </p>
+        </div>
+
+        <div id="alertaPedidos" class="alert d-none" role="alert"></div>
+
+        <section class="tarjeta">
+          <div class="p-3 p-md-4">
+            <div class="row g-2 align-items-center mb-3">
+              <div class="col-md-6">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-search"></i>
+                  </span>
+                  <input type="search" class="form-control"
+                    id="buscarPedido"
+                    placeholder="Buscar por pedido o cliente...">
+                </div>
+              </div>
+
+              <div class="col-md-6 text-md-end">
+                <span class="text-secondary small" id="totalPedidos">
+                  Cargando pedidos...
+                </span>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
                 <thead>
-                    <tr>
-                        <th>Número de pedido</th>
-                        <th>Cliente</th>
-                        <th>Fecha</th>
-                        <th>Total</th>
-                        <th>Estado</th>
-                    </tr>
+                  <tr>
+                    <th>N.º pedido</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Pago</th>
+                  </tr>
                 </thead>
                 <tbody id="listaPedidos">
-                    <tr>
-                        <td colspan="5">Esperando conexión con pedidos...</td>
-                    </tr>
+                  <tr>
+                    <td colspan="6" class="text-center text-secondary py-4">
+                      Cargando pedidos...
+                    </td>
+                  </tr>
                 </tbody>
-            </table>
-        </div>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
+  </div>
 
-    <script type="module" src="/src/js-admin/pedidos.js"></script>
-    <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/js/admin-pedidos.js"></script>
 </body>
 </html>
