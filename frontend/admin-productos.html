@@ -2,42 +2,176 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrar Productos</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productos | ShopEase Admin</title>
 </head>
 <body>
-    <div class="container-fluid p-4">
-        <h2>Administración de Productos</h2>
-        <a href="admin.html">Volver al panel</a>
+  <div class="panel-contenedor">
+    <aside id="barraLateral"
+      class="offcanvas-lg offcanvas-start admin-barra-lateral"
+      tabindex="-1"
+      aria-label="Menú de administración">
+    </aside>
 
-        <div class="mt-4 mb-3">
-            <button class="btn btn-primary" id="nuevoProducto">
-                Agregar producto
-            </button>
+    <div class="panel-contenido">
+      <header class="panel-encabezado px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light border d-lg-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#barraLateral"
+            aria-label="Abrir menú">
+            <i class="bi bi-list"></i>
+          </button>
+          <span class="fw-semibold">Productos</span>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-bordered">
+        <div class="d-flex align-items-center gap-2 small">
+          <span class="d-none d-sm-inline text-secondary">
+            Hola, <strong class="text-body" id="nombreAdmin"></strong>
+          </span>
+          <span class="badge text-bg-primary" id="rolAdmin"></span>
+        </div>
+      </header>
+
+      <main class="p-3 p-md-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h1 class="h3 fw-bold mb-1">Administración de productos</h1>
+            <p class="text-secondary mb-0">Consulta, registra y administra los productos de la tienda.</p>
+          </div>
+
+          <button class="btn btn-primary" id="nuevoProducto" type="button">
+            <i class="bi bi-plus-lg me-1"></i> Agregar producto
+          </button>
+        </div>
+
+        <div id="alertaProductos" class="alert d-none" role="alert"></div>
+
+        <section class="tarjeta">
+          <div class="p-3 p-md-4">
+            <div class="row g-2 align-items-center mb-3">
+              <div class="col-md-6">
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-search"></i></span>
+                  <input type="search" class="form-control"
+                    id="buscarProducto"
+                    placeholder="Buscar productos...">
+                </div>
+              </div>
+              <div class="col-md-6 text-md-end">
+                <span class="text-secondary small" id="totalProductos">Cargando productos...</span>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
                 <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Precio</th>
-                        <th>Stock</th>
-                        <th>Acciones</th>
-                    </tr>
+                  <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Acciones</th>
+                  </tr>
                 </thead>
                 <tbody id="listaProductos">
-                    <tr>
-                        <td colspan="5">Cargando productos...</td>
-                    </tr>
+                  <tr>
+                    <td colspan="6" class="text-center text-secondary py-4">
+                      Cargando productos...
+                    </td>
+                  </tr>
                 </tbody>
-            </table>
-        </div>
-    </div>
+              </table>
+            </div>
 
-    <script type="module" src="/src/js-admin/productos.js"></script>
-    <script type="module" src="/src/main.js"></script>
+            <nav id="paginacionProductos" class="d-none mt-3" aria-label="Paginación">
+              <ul class="pagination justify-content-center mb-0"></ul>
+            </nav>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal para crear y editar productos -->
+  <div class="modal fade" id="modalProducto" tabindex="-1"
+    aria-labelledby="tituloModalProducto" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <form id="formProducto">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5 fw-bold" id="tituloModalProducto">
+              Nuevo producto
+            </h2>
+            <button type="button" class="btn-close"
+              data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <div class="modal-body">
+            <input type="hidden" id="productoId">
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="productoNombre" class="form-label">Nombre *</label>
+                <input type="text" class="form-control"
+                  id="productoNombre" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="productoSku" class="form-label">SKU *</label>
+                <input type="text" class="form-control"
+                  id="productoSku" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="productoCategoria" class="form-label">Categoría *</label>
+                <select class="form-select" id="productoCategoria" required>
+                  <option value="">Selecciona una categoría</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label for="productoPrecio" class="form-label">Precio *</label>
+                <input type="number" class="form-control"
+                  id="productoPrecio" min="0" step="0.01" required>
+              </div>
+
+              <div class="col-md-3">
+                <label for="productoStock" class="form-label">Stock *</label>
+                <input type="number" class="form-control"
+                  id="productoStock" min="0" step="1" required>
+              </div>
+
+              <div class="col-12">
+                <label for="productoImagen" class="form-label">URL de imagen</label>
+                <input type="url" class="form-control"
+                  id="productoImagen" placeholder="https://...">
+              </div>
+
+              <div class="col-12">
+                <label for="productoDescripcion" class="form-label">Descripción</label>
+                <textarea class="form-control" id="productoDescripcion"
+                  rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light border"
+              data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="guardarProducto">
+              Guardar producto
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/js/admin-productos.js"></script>
 </body>
 </html>
