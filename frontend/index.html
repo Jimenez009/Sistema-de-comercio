@@ -1,11 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ShopEase | Catálogo</title>
 </head>
+
 <body>
 
     <nav class="navbar barra-tienda navbar-expand-lg sticky-top">
@@ -16,28 +17,18 @@
                 ShopEase
             </a>
 
-            <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#menuNavegacion">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNavegacion">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="menuNavegacion">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
-                    <li class="nav-item">
-                        <a href="/index.html" class="nav-link active">
-                            Inicio
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
+                    <li class="nav-item d-flex align-items-center gap-2" id="menuUsuario">
                         <a href="/login.html" class="nav-link">
                             <i class="bi bi-person"></i> Iniciar sesión
                         </a>
-                    </li>
 
-                    <li class="nav-item">
                         <a href="/registro.html" class="nav-link">
                             Registrarse
                         </a>
@@ -78,12 +69,8 @@
                             <i class="bi bi-search"></i>
                         </span>
 
-                        <input
-                            type="search"
-                            id="buscarProducto"
-                            class="form-control"
-                            placeholder="Nombre o descripción..."
-                        >
+                        <input type="search" id="buscarProducto" class="form-control"
+                            placeholder="Nombre o descripción...">
                     </div>
                 </div>
 
@@ -148,4 +135,5 @@
     <script type="module" src="/src/main.js"></script>
 
 </body>
+
 </html>

@@ -1,5 +1,10 @@
 
-import { api } from '../api/apiClient.js';
+import {
+    api,
+    obtenerUsuario,
+    obtenerToken,
+    cerrarSesion
+} from '../api/apiClient.js';
 
 const contenedorProductos = document.getElementById('contenedorProductos');
 const buscarProducto = document.getElementById('buscarProducto');
@@ -15,6 +20,71 @@ const limite = 8;
 
 let busquedaActual = '';
 let categoriaActual = '';
+
+function actualizarMenuUsuario() {
+
+    const menu = document.getElementById('menuUsuario');
+
+    if (!menu) return;
+
+    const usuario = obtenerUsuario();
+    const token = obtenerToken();
+
+    // Comprobar si existe una sesion iniciada
+    if (usuario && token) {
+
+        if (usuario.rol === 'CLIENTE') {
+
+            menu.innerHTML = `
+                <a href="/perfil.html" class="nav-link">
+                    <i class="bi bi-person-circle"></i>
+                    Mi perfil
+                </a>
+            `;
+
+        } else {
+
+            menu.innerHTML = `
+                <a href="/admin.html" class="nav-link">
+                    <i class="bi bi-speedometer2"></i>
+                    Panel de administración
+                </a>
+            `;
+
+        }
+
+        menu.innerHTML += `
+            <button id="btnCerrarSesion" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-box-arrow-right"></i>
+                Cerrar sesión
+            </button>
+        `;
+
+        document.getElementById('btnCerrarSesion')
+            .addEventListener('click', () => {
+
+                cerrarSesion();
+                localStorage.removeItem('cuponCarrito');
+
+                window.location.reload();
+
+            });
+
+    } else {
+
+        menu.innerHTML = `
+            <a href="/login.html" class="nav-link">
+                <i class="bi bi-person"></i>
+                Iniciar sesión
+            </a>
+
+            <a href="/registro.html" class="nav-link">
+                Registrarse
+            </a>
+        `;
+
+    }
+}
 
 async function cargarCategorias() {
     try {
@@ -340,6 +410,8 @@ btnLimpiar.addEventListener('click', () => {
 
 
 async function iniciarCatalogo() {
+
+     actualizarMenuUsuario();
 
     await cargarCategorias();
 
