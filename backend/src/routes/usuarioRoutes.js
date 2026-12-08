@@ -5,8 +5,28 @@ import { permitirRoles } from '../middlewares/roleMiddleware.js';
 
 const router = Router();
 
-router.get('/perfil', verificarToken, usuarioController.obtenerPerfil);
-router.put('/perfil', verificarToken, usuarioController.actualizarPerfil);
-router.get('/', verificarToken, permitirRoles('ADMIN'), usuarioController.listarUsuarios);
+// Consultar perfil: solamente clientes
+router.get(
+    '/perfil',
+    verificarToken,
+    permitirRoles('CLIENTE'),
+    usuarioController.obtenerPerfil
+);
+
+// Actualizar perfil: solamente clientes
+router.put(
+    '/perfil',
+    verificarToken,
+    permitirRoles('CLIENTE'),
+    usuarioController.actualizarPerfil
+);
+
+// Listar usuarios: solamente administradores
+router.get(
+    '/',
+    verificarToken,
+    permitirRoles('ADMIN'),
+    usuarioController.listarUsuarios
+);
 
 export default router;

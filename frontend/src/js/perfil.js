@@ -1,6 +1,7 @@
 import {
     api,
-    obtenerToken
+    obtenerToken,
+    obtenerUsuario
 } from '../api/apiClient.js';
 
 const formPerfil = document.getElementById('formPerfil');
@@ -33,9 +34,15 @@ function mostrarMensaje(texto, tipo) {
 function verificarSesion() {
 
     const token = obtenerToken();
+    const usuario = obtenerUsuario();
 
-    if (!token) {
+    if (!token || !usuario) {
         window.location.href = '/login.html';
+        return false;
+    }
+
+    if (usuario.rol !== 'CLIENTE') {
+        window.location.href = '/admin.html';
         return false;
     }
 
