@@ -15,3 +15,7 @@ if (document.getElementById('formRegistro')) {
 if (document.getElementById('formPerfil')) {
     import('./js/perfil.js');
 }
+
+if (document.getElementById('detalleProducto')) {
+    import('./js/producto.js');
+}

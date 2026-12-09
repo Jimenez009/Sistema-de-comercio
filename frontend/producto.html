@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del producto | ShopEase</title>
+</head>
+<body>
+
+    <nav class="navbar barra-tienda navbar-expand-lg sticky-top">
+        <div class="container">
+            <a href="/index.html" class="marca">
+                <i class="bi bi-shop"></i>
+                ShopEase
+            </a>
+
+            <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#menuNavegacion">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuNavegacion">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                    <li class="nav-item d-flex align-items-center gap-2" id="menuUsuario">
+                        <a href="/login.html" class="nav-link">
+                            <i class="bi bi-person"></i> Iniciar sesión
+                        </a>
+                        <a href="/registro.html" class="nav-link">
+                            Registrarse
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="/carrito.html" class="btn btn-primary">
+                            <i class="bi bi-cart3"></i> Mi carrito
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-5">
+
+        <a href="/index.html" class="btn btn-outline-secondary mb-4">
+            <i class="bi bi-arrow-left"></i>
+            Volver al catálogo
+        </a>
+
+        <div id="mensajeProducto" class="mb-3" aria-live="polite"></div>
+
+        <section id="detalleProducto" class="tarjeta p-4">
+            <div class="row g-4 align-items-center">
+
+                <div class="col-12 col-md-5">
+                    <img
+                        id="imagenProducto"
+                        src="https://placehold.co/600x600?text=Cargando"
+                        alt="Imagen del producto"
+                        class="img-fluid rounded w-100"
+                        style="max-height: 450px; object-fit: contain;"
+                    >
+                </div>
+
+                <div class="col-12 col-md-7">
+
+                    <small id="categoriaProducto" class="text-secondary">
+                        Cargando categoría...
+                    </small>
+
+                    <h1 id="nombreProducto" class="fw-bold mt-2">
+                        Cargando producto...
+                    </h1>
+
+                    <p class="text-secondary mb-2">
+                        Código: <span id="skuProducto">---</span>
+                    </p>
+
+                    <h3 id="precioProducto" class="text-primary fw-bold my-3">
+                        $0.00
+                    </h3>
+
+                    <p id="descripcionProducto" class="text-secondary">
+                        Cargando descripción...
+                    </p>
+
+                    <div class="mb-3">
+                        <span class="fw-semibold">Disponibilidad:</span>
+                        <span id="estadoStock" class="ms-1">
+                            Consultando...
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="cantidadProducto" class="form-label fw-semibold">
+                            Cantidad
+                        </label>
+
+                        <input
+                            type="number"
+                            id="cantidadProducto"
+                            class="form-control"
+                            value="1"
+                            min="1"
+                            step="1"
+                            style="max-width: 120px;"
+                        >
+                        <small id="limiteStock" class="text-secondary"></small>
+                    </div>
+
+                    <button id="btnAgregarCarrito" class="btn btn-primary">
+                        <i class="bi bi-cart-plus"></i>
+                        Agregar al carrito
+                    </button>
+
+                    <a href="/index.html" class="btn btn-outline-secondary ms-2">
+                        Seguir comprando
+                    </a>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="barra-tienda mt-5 py-4">
+        <div class="container text-center">
+            <p class="text-secondary mb-0">
+                © 2026 ShopEase. Todos los derechos reservados.
+            </p>
+        </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
