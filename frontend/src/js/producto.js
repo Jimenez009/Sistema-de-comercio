@@ -6,6 +6,12 @@ import {
     cerrarSesion
 } from '../api/apiClient.js';
 
+function escaparTexto(texto) {
+    const elemento = document.createElement('div');
+    elemento.textContent = texto;
+    return elemento.innerHTML;
+}
+
 // Elementos HTML
 const imagenProducto = document.getElementById('imagenProducto');
 const categoriaProducto = document.getElementById('categoriaProducto');
@@ -42,7 +48,7 @@ function actualizarMenuUsuario() {
                     aria-expanded="false"
             >
                     <i class="bi bi-person-circle"></i>
-                    <span>${usuario.nombre || 'Mi cuenta'}</span>
+                    <span>${escaparTexto(usuario.nombre || 'Mi cuenta')}</span>
                 </button>
 
                 <ul class="dropdown-menu dropdown-menu-end">
