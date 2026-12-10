@@ -11,6 +11,7 @@ const ESTILOS_ACCION = {
   CREAR: { texto: 'Creación', clase: 'bg-success-subtle text-success-emphasis', icono: 'bi-plus-circle' },
   ACTUALIZAR: { texto: 'Actualización', clase: 'bg-warning-subtle text-warning-emphasis', icono: 'bi-pencil' },
   ELIMINAR: { texto: 'Eliminación', clase: 'bg-danger-subtle text-danger-emphasis', icono: 'bi-trash' },
+  CAMBIO_ESTADO_PEDIDO: { texto: 'Cambio de estado', clase: 'bg-primary-subtle text-primary-emphasis', icono: 'bi-truck' },
   EXPORTAR_PDF: { texto: 'Reporte PDF', clase: 'bg-secondary-subtle text-secondary-emphasis', icono: 'bi-file-earmark-pdf' },
   EXPORTAR_EXCEL: { texto: 'Reporte Excel', clase: 'bg-secondary-subtle text-secondary-emphasis', icono: 'bi-file-earmark-excel' },
 };
