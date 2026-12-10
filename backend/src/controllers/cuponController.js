@@ -1,4 +1,5 @@
 import * as cuponModel from '../models/cuponModel.js';
+import { registrarBitacora } from '../utils/bitacora.js';
 
 export const obtenerCupones = async (req, res, next) => {
   try {
@@ -76,6 +77,7 @@ export const crearCupon = async (req, res, next) => {
       fecha_expiracion,
       usos_maximos: usosFinal
     });
+    await registrarBitacora(req.usuario.idUsuario, 'CREAR', 'cupones', `Cupón creado: ${cupon.codigo} (${cupon.tipo_descuento} ${cupon.valor})`);
     res.status(201).json({ mensaje: 'Cupón creado exitosamente', cupon });
   } catch (err) {
     next(err);
