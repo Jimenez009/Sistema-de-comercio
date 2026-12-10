@@ -24,9 +24,9 @@ const idProducto = parametros.get('id');
 
 let productoActual = null;
 
+
 function actualizarMenuUsuario() {
     const menu = document.getElementById('menuUsuario');
-
     if (!menu) return;
 
     const usuario = obtenerUsuario();
@@ -35,10 +35,36 @@ function actualizarMenuUsuario() {
     if (usuario && token) {
         if (usuario.rol === 'CLIENTE') {
             menu.innerHTML = `
-                <a href="/perfil.html" class="nav-link">
+                <button
+                    class="btn btn-light border dropdown-toggle"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+            >
                     <i class="bi bi-person-circle"></i>
-                    Mi perfil
-                </a>
+                    <span>${usuario.nombre || 'Mi cuenta'}</span>
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item" href="/perfil.html">
+                            <i class="bi bi-person"></i> Mi Perfil
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="/pedidos.html">
+                            <i class="bi bi-box-seam"></i> Mis Pedidos
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <button class="dropdown-item text-danger"
+                            id="btnCerrarSesion">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Cerrar Sesión
+                        </button>
+                    </li>
+                </ul>
             `;
         } else {
             menu.innerHTML = `
@@ -46,22 +72,23 @@ function actualizarMenuUsuario() {
                     <i class="bi bi-speedometer2"></i>
                     Panel de administración
                 </a>
+
+                <button id="btnCerrarSesion"
+                    class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Cerrar sesión
+                </button>
             `;
         }
 
-        menu.innerHTML += `
-            <button id="btnCerrarSesion" class="btn btn-outline-danger btn-sm">
-                <i class="bi bi-box-arrow-right"></i>
-                Cerrar sesión
-            </button>
-        `;
+        const btnCerrarSesion =
+            document.getElementById('btnCerrarSesion');
 
-        document.getElementById('btnCerrarSesion')
-            .addEventListener('click', () => {
-                cerrarSesion();
-                localStorage.removeItem('cuponCarrito');
-                window.location.reload();
-            });
+        btnCerrarSesion.addEventListener('click', () => {
+            cerrarSesion();
+            localStorage.removeItem('cuponCarrito');
+            window.location.href = '/login.html';
+        });
 
     } else {
         menu.innerHTML = `
@@ -75,6 +102,7 @@ function actualizarMenuUsuario() {
         `;
     }
 }
+
 
 function mostrarMensaje(texto, tipo) {
     const alerta = document.createElement('div');
