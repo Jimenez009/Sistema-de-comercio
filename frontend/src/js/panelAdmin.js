@@ -4,6 +4,7 @@ import { obtenerToken, obtenerUsuario, cerrarSesion } from '../api/apiClient.js'
 const OPCIONES_MENU = [
   { id: 'inicio', texto: 'Inicio', icono: 'bi-speedometer2', enlace: '/admin.html', roles: ['ADMIN', 'GESTOR'] },
   { id: 'productos', texto: 'Productos', icono: 'bi-box-seam', enlace: '/admin-productos.html', roles: ['ADMIN', 'GESTOR'] },
+  { id: 'categorias', texto: 'Categorías', icono: 'bi-tags', enlace: '/admin-categorias.html', roles: ['ADMIN', 'GESTOR'] },
   { id: 'pedidos', texto: 'Pedidos', icono: 'bi-receipt', enlace: '/admin-pedidos.html', roles: ['ADMIN', 'GESTOR'] },
   { id: 'cupones', texto: 'Cupones', icono: 'bi-ticket-perforated', enlace: '/admin-cupones.html', roles: ['ADMIN', 'GESTOR'] },
   { id: 'usuarios', texto: 'Usuarios', icono: 'bi-people', enlace: '/admin-usuarios.html', roles: ['ADMIN'] },

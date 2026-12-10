@@ -66,7 +66,7 @@ function dibujarCupones(lista) {
   tabla.innerHTML = lista.map(cupon => {
     const descuento = cupon.tipo_descuento === 'PORCENTAJE'
       ? `${cupon.valor}%`
-      : `$$ ${Number(cupon.valor).toFixed(2)}`;
+      : `$${Number(cupon.valor).toFixed(2)}`;
 
     const usos = cupon.usos_maximos == null
       ? `${cupon.usos_actuales} / Ilimitados`

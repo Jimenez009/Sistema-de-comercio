@@ -1,7 +1,13 @@
 import pool from '../config/db.js';
 
 export const obtenerTodas = async () => {
-  const { rows } = await pool.query('SELECT * FROM categorias ORDER BY id_categoria ASC');
+    const { rows } = await pool.query(
+    `SELECT c.*,
+            (SELECT COUNT(*)::int FROM productos p
+             WHERE p.id_categoria = c.id_categoria AND p.activo = true) AS total_productos
+     FROM categorias c
+     ORDER BY c.id_categoria ASC`
+  );
   return rows;
 };
 
