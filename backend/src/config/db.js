@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const { Pool } = pg;
+pg.types.setTypeParser(1114, (valor) => new Date(`${valor.replace(' ', 'T')}Z`));
 
 const pool = new Pool({
   host: process.env.DB_HOST,

@@ -56,6 +56,28 @@ function estadoBadge(estado) {
   </span>`;
 }
 
+const SIGUIENTES_ESTADOS = {
+  PENDIENTE: ['PAGADO', 'CANCELADO'],
+  PAGADO: ['ENVIADO', 'CANCELADO'],
+  ENVIADO: ['ENTREGADO', 'CANCELADO']
+};
+
+function selectorEstado(pedido) {
+  const actual = String(pedido.estado || '').toUpperCase();
+  const opciones = SIGUIENTES_ESTADOS[actual];
+
+  if (!opciones) return '';
+
+  return `
+    <select class="form-select form-select-sm mt-2 cambiar-estado"
+      data-id="${escaparHTML(pedido.id_pedido)}"
+      aria-label="Cambiar estado del pedido">
+      <option value="">Cambiar a...</option>
+      ${opciones.map(estado => `<option value="${estado}">${estado}</option>`).join('')}
+    </select>
+  `;
+}
+
 function dibujarPedidos(lista) {
   totalPedidos.textContent = `${lista.length} pedido(s)`;
 
@@ -78,7 +100,7 @@ function dibujarPedidos(lista) {
         pedido.fecha_pedido || pedido.fecha || pedido.creado_en
       )}</td>
       <td class="fw-semibold">${moneda(pedido.total)}</td>
-      <td>${estadoBadge(pedido.estado)}</td>
+      <td>${estadoBadge(pedido.estado)}${selectorEstado(pedido)}</td>
       <td>
         ${escaparHTML(pedido.metodo_pago || 'No disponible')}
       </td>
@@ -131,3 +153,29 @@ buscador.addEventListener('input', filtrarPedidos);
 if (usuario) {
   cargarPedidos();
 }
+
+
+tabla.addEventListener('change', async (evento) => {
+  const selector = evento.target.closest('.cambiar-estado');
+  if (!selector || !selector.value) return;
+
+  const idPedido = selector.dataset.id;
+  const nuevoEstado = selector.value;
+
+  if (!confirm(`¿Cambiar el pedido #${idPedido} a ${nuevoEstado}?`)) {
+    selector.value = '';
+    return;
+  }
+
+  selector.disabled = true;
+
+  try {
+    const respuesta = await api.put(`/pedidos/${idPedido}/estado`, { estado: nuevoEstado });
+    mostrarAlerta(respuesta.mensaje, 'success');
+    await cargarPedidos();
+  } catch (error) {
+    mostrarAlerta(error.message);
+    selector.disabled = false;
+    selector.value = '';
+  }
+});

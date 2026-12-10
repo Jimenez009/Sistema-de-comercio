@@ -1,4 +1,5 @@
 import pool from '../config/db.js';
+import { registrarBitacora } from '../utils/bitacora.js';
 
 export const crearPedidoTransaccion = async ({
   idUsuario,
@@ -163,4 +164,94 @@ export const listarTodosLosPedidos = async () => {
      ORDER BY p.id_pedido DESC`
   );
   return rows;
+};
+
+
+const TRANSICIONES_PEDIDO = {
+  PENDIENTE: ['PAGADO', 'CANCELADO'],
+  PAGADO: ['ENVIADO', 'CANCELADO'],
+  ENVIADO: ['ENTREGADO', 'CANCELADO'],
+  ENTREGADO: [],
+  CANCELADO: []
+};
+
+export const obtenerPedidoPorId = async (idPedido) => {
+  const pedidoRes = await pool.query(
+    `SELECT p.*, pg.metodo_pago, pg.referencia_transaccion, pg.estado_pago
+     FROM pedidos p
+     LEFT JOIN pagos pg ON p.id_pedido = pg.id_pedido
+     WHERE p.id_pedido = $1`,
+    [idPedido]
+  );
+  if (pedidoRes.rows.length === 0) return null;
+
+  const itemsRes = await pool.query(
+    `SELECT dp.id_producto, pr.sku, pr.nombre, pr.imagen_url,
+            dp.cantidad, dp.precio_unitario, dp.subtotal
+     FROM detalle_pedidos dp
+     INNER JOIN productos pr ON dp.id_producto = pr.id_producto
+     WHERE dp.id_pedido = $1
+     ORDER BY dp.id_detalle_pedido ASC`,
+    [idPedido]
+  );
+
+  return { pedido: pedidoRes.rows[0], items: itemsRes.rows };
+};
+
+export const actualizarEstadoPedido = async (idPedido, nuevoEstado, idUsuario) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const actualRes = await client.query(
+      'SELECT estado FROM pedidos WHERE id_pedido = $1 FOR UPDATE',
+      [idPedido]
+    );
+    if (actualRes.rows.length === 0) {
+      throw { status: 404, message: 'Pedido no encontrado.' };
+    }
+
+    const estadoActual = actualRes.rows[0].estado;
+    const permitidos = TRANSICIONES_PEDIDO[estadoActual] || [];
+    if (!permitidos.includes(nuevoEstado)) {
+      throw {
+        status: 400,
+        message: permitidos.length
+          ? `Un pedido ${estadoActual} solo puede pasar a: ${permitidos.join(', ')}.`
+          : `Un pedido ${estadoActual} ya no se puede modificar.`
+      };
+    }
+
+    if (nuevoEstado === 'CANCELADO') {
+      await client.query(
+        `UPDATE productos p
+         SET stock = p.stock + dp.cantidad
+         FROM detalle_pedidos dp
+         WHERE dp.id_pedido = $1 AND dp.id_producto = p.id_producto`,
+        [idPedido]
+      );
+    }
+
+    const { rows } = await client.query(
+      'UPDATE pedidos SET estado = $1 WHERE id_pedido = $2 RETURNING *',
+      [nuevoEstado, idPedido]
+    );
+
+    await registrarBitacora(
+      idUsuario,
+      'CAMBIO_ESTADO_PEDIDO',
+      'pedidos',
+      `Pedido #${idPedido}: ${estadoActual} → ${nuevoEstado}${nuevoEstado === 'CANCELADO' ? ' (stock devuelto)' : ''}`,
+      client
+    );
+
+    await client.query('COMMIT');
+    return rows[0];
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 };
