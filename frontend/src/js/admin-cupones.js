@@ -122,6 +122,7 @@ async function cargarCupones() {
 }
 
 function abrirModal() {
+  document.getElementById('alertaModalCupon').classList.add('d-none');
   formulario.reset();
   modal.show();
 }
@@ -161,7 +162,9 @@ async function crearCupon(evento) {
 
     await cargarCupones();
   } catch (error) {
-    mostrarAlerta(error.message);
+    const alertaModal = document.getElementById('alertaModalCupon');
+    alertaModal.textContent = error.message;
+    alertaModal.classList.remove('d-none');
   } finally {
     boton.disabled = false;
     boton.textContent = 'Crear cupón';
