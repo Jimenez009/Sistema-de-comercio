@@ -1,20 +1,8 @@
-import * as pedidoModel from '../models/pedidoModel.js';
+import * as pedidoService from '../services/pedidoService.js';
 
 export const confirmarCompra = async (req, res, next) => {
   try {
-    if (!req.usuario.idCliente) {
-      return res.status(400).json({ error: 'Solo los perfiles de cliente pueden realizar compras.' });
-    }
-    const { codigo_cupon, metodo_pago, direccion_envio } = req.body;
-
-    const pedido = await pedidoModel.crearPedidoTransaccion({
-      idUsuario: req.usuario.idUsuario,
-      idCliente: req.usuario.idCliente,
-      codigoCupon: codigo_cupon,
-      metodoPago: metodo_pago,
-      direccionEnvio: direccion_envio
-    });
-
+    const pedido = await pedidoService.confirmarCompra(req.usuario, req.body);
     res.status(201).json({
       mensaje: 'Compra confirmada exitosamente',
       pedido
@@ -26,7 +14,7 @@ export const confirmarCompra = async (req, res, next) => {
 
 export const obtenerMisPedidos = async (req, res, next) => {
   try {
-    const pedidos = await pedidoModel.listarPedidosPorCliente(req.usuario.idCliente);
+    const pedidos = await pedidoService.listarMisPedidos(req.usuario);
     res.json({ pedidos });
   } catch (err) {
     next(err);
@@ -35,33 +23,16 @@ export const obtenerMisPedidos = async (req, res, next) => {
 
 export const obtenerTodosLosPedidos = async (req, res, next) => {
   try {
-    const pedidos = await pedidoModel.listarTodosLosPedidos();
+    const pedidos = await pedidoService.listarTodosLosPedidos();
     res.json({ pedidos });
   } catch (err) {
     next(err);
   }
 };
 
-
-const ESTADOS_PEDIDO = ['PENDIENTE', 'PAGADO', 'ENVIADO', 'ENTREGADO', 'CANCELADO'];
-
 export const obtenerPedidoPorId = async (req, res, next) => {
   try {
-    const idPedido = Number(req.params.id);
-    if (!Number.isInteger(idPedido) || idPedido <= 0) {
-      return res.status(400).json({ error: 'El id del pedido no es válido.' });
-    }
-
-    const resultado = await pedidoModel.obtenerPedidoPorId(idPedido);
-    if (!resultado) {
-      return res.status(404).json({ error: 'Pedido no encontrado.' });
-    }
-
-    const esPersonal = ['ADMIN', 'GESTOR'].includes(req.usuario.rol);
-    if (!esPersonal && resultado.pedido.id_cliente !== req.usuario.idCliente) {
-      return res.status(403).json({ error: 'No tienes permiso para ver este pedido.' });
-    }
-
+    const resultado = await pedidoService.obtenerDetallePedido(req.usuario, req.params.id);
     res.json(resultado);
   } catch (err) {
     next(err);
@@ -70,18 +41,12 @@ export const obtenerPedidoPorId = async (req, res, next) => {
 
 export const cambiarEstadoPedido = async (req, res, next) => {
   try {
-    const idPedido = Number(req.params.id);
-    const estado = String(req.body.estado || '').toUpperCase();
-
-    if (!Number.isInteger(idPedido) || idPedido <= 0) {
-      return res.status(400).json({ error: 'El id del pedido no es válido.' });
-    }
-    if (!ESTADOS_PEDIDO.includes(estado)) {
-      return res.status(400).json({ error: `Estado inválido. Use uno de: ${ESTADOS_PEDIDO.join(', ')}.` });
-    }
-
-    const pedido = await pedidoModel.actualizarEstadoPedido(idPedido, estado, req.usuario.idUsuario);
-    res.json({ mensaje: `Pedido #${idPedido} actualizado a ${estado}.`, pedido });
+    const { idPedido, nuevoEstado, pedido } = await pedidoService.cambiarEstadoPedido(
+      req.usuario,
+      req.params.id,
+      req.body.estado
+    );
+    res.json({ mensaje: `Pedido #${idPedido} actualizado a ${nuevoEstado}.`, pedido });
   } catch (err) {
     next(err);
   }
